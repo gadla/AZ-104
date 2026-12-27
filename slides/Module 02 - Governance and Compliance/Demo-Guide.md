@@ -1,164 +1,142 @@
-<div dir="rtl" align="right">
+# Module 02 - Demo Guide: Governance and Compliance
 
-# <bdi dir="ltr">Module 02</bdi> — מדריך הדגמות: <bdi dir="ltr">Governance and Compliance</bdi>
+Presentation: [AZ-104T00A-ENU-PowerPoint_02.pptx](./AZ-104T00A-ENU-PowerPoint_02.pptx).
 
-מצגת: [<bdi dir="ltr">AZ-104T00A-ENU-PowerPoint_02.pptx</bdi>](./AZ-104T00A-ENU-PowerPoint_02.pptx).
-הדגמות אלו מחברות את הערות המרצה להדגמות <bdi dir="ltr">Policy</bdi> בשקופית <bdi dir="ltr">20</bdi> ו־<bdi dir="ltr">RBAC</bdi> בשקופית <bdi dir="ltr">28</bdi>, ולתרחישי <bdi dir="ltr">Labs 02a/02b.</bdi> המספור כולל את שקופיות ההרחבה שאחרי הסיום.
+This guide is for instructors to demonstrate the activities during the workshop and for participants to repeat them afterward in a tenant and Azure subscription they control. Use a dedicated non-production environment for hands-on steps.
 
-## תכנון, הכנות ובטיחות
+## Before you begin
 
-| הדגמה | שקופיות | זמן | תלויות |
-|---:|---:|---:|---:|
-| <bdi dir="ltr">1. Resource group</bdi>, <bdi dir="ltr">Tags</bdi> ו־<bdi dir="ltr">Locks</bdi> | <span dir="ltr">10–13, 33–34, 40</span> | <bdi dir="ltr">15</bdi> דקות | <bdi dir="ltr">RG</bdi> ושני <bdi dir="ltr">VNets</bdi> ללא <bdi dir="ltr">VM</bdi> |
-| <bdi dir="ltr">2. Reader</bdi> ב־<bdi dir="ltr">Scope</bdi> מוגבל | <span dir="ltr">24–28, 31–32, 36–37</span> | <bdi dir="ltr">15</bdi> דקות | <bdi dir="ltr">RG</bdi> מהדגמה <bdi dir="ltr">1</bdi>; חשבון בדיקה |
-| <bdi dir="ltr">3. Deny</bdi> ו־<bdi dir="ltr">Initiative</bdi> | <span dir="ltr">18–20, 33–34</span> | <bdi dir="ltr">20</bdi> דקות | <bdi dir="ltr">RG</bdi> מהדגמה <bdi dir="ltr">1</bdi> |
-| <bdi dir="ltr">4. Modify</bdi> ו־<bdi dir="ltr">Remediation</bdi> | <span dir="ltr">18–20, 33–34</span> | <bdi dir="ltr">20</bdi> דקות ועוד זמן הערכה | אופציונלי; הרשאת <bdi dir="ltr">RBAC</bdi> לזהות |
-| <bdi dir="ltr">5.</bdi> היררכיה, <bdi dir="ltr">Quotas</bdi> ו־<bdi dir="ltr">Budget</bdi> | <span dir="ltr">6–14, 31</span> | <bdi dir="ltr">15</bdi> דקות | קריאה; <bdi dir="ltr">Budget</bdi> אופציונלי ב־<bdi dir="ltr">RG</bdi> |
+- Use only a subscription and tenant you are authorized to administer. Confirm the active directory and subscription in **Azure portal > Settings > Directories + subscriptions** before making changes.
+- The demos use fixed names and assume a dedicated non-production tenant and subscription that are cleaned up at the end. If a named object already exists, stop and verify it before proceeding.
+- The demos create one resource group, one temporary management group, tags, an optional budget, scoped Azure Policy and RBAC objects, and a resource lock. They do not require virtual machines or other paid resources.
+- Azure Policy, role assignments, budget creation, and management-group access each require different permissions. Use only permissions you already have at the required scope. If a step is not authorized, use its read-only alternative; do not elevate your own access.
+- Do not move subscriptions between management groups, modify production policies or assignments, or change the existing tenant hierarchy.
+- Remove only the objects and assignments you create. Do not delete pre-existing resources or built-in role and policy definitions.
 
-- ב־[<bdi dir="ltr">Azure portal</bdi>](https://portal.azure.com) > **<bdi dir="ltr">Settings > Directories + subscriptions</bdi>** אשרו <bdi dir="ltr">Tenant</bdi> ומינוי מעבדה. בכל אשף בדקו <bdi dir="ltr">Subscription</bdi> מחדש. אין להזיז מינוי בין <bdi dir="ltr">Management groups</bdi>, לרכוש מינוי, להגדיל <bdi dir="ltr">Quota</bdi> או לשנות <bdi dir="ltr">Tenant root.</bdi>
-- צרו רק <bdi dir="ltr">RG</bdi> חדש בשם <bdi dir="ltr">`rg-az104-m02-demo`</bdi> ב־<bdi dir="ltr">`West Europe`</bdi>, עם <bdi dir="ltr">Tag</bdi> <bdi dir="ltr">`DemoOwner=AZ104-M02`</bdi>. אם קיים, עצרו ובחרו שם חדש לכל ההדגמות. אין להשתמש ב־<bdi dir="ltr">RG</bdi> של מעבדה אחרת.
-- מנהל המעבדה יספק מראש <bdi dir="ltr">Contributor</bdi> לניהול המשאבים, <bdi dir="ltr">Resource Policy Contributor</bdi> לניהול <bdi dir="ltr">Policy</bdi>, והרשאת <bdi dir="ltr">`Microsoft.Authorization/roleAssignments/write`</bdi> ב־<bdi dir="ltr">RG</bdi> בלבד עבור הקצאות. יצירת/מחיקת <bdi dir="ltr">Locks</bdi> דורשת <bdi dir="ltr">`Microsoft.Authorization/locks/*`</bdi>, למשל <bdi dir="ltr">Owner</bdi> ב־<bdi dir="ltr">RG. Contributor</bdi> לבדו אינו מספיק לכל הפעולות.
-- אין להעניק <bdi dir="ltr">Global Administrator</bdi>, <bdi dir="ltr">Owner</bdi> במינוי או הרשאת <bdi dir="ltr">Root</bdi> למשתתף. <bdi dir="ltr">Definition</bdi> של <bdi dir="ltr">Initiative</bdi> נשמר ברמת מינוי כי אין <bdi dir="ltr">Definition scope</bdi> ברמת <bdi dir="ltr">RG</bdi>, אך ה־<bdi dir="ltr">Assignment</bdi> יהיה **רק** ב־<bdi dir="ltr">RG</bdi> של ההדגמה.
-- <bdi dir="ltr">Policy</bdi> ו־<bdi dir="ltr">Cost Management</bdi> הם אסינכרוניים. אין להבטיח <bdi dir="ltr">Compliance</bdi>, <bdi dir="ltr">Remediation</bdi> או הודעת <bdi dir="ltr">Budget</bdi> תוך דקות. אין לפרוס <bdi dir="ltr">VM</bdi> או שירות בתשלום כדי לייצר הוצאות.
+## Demo 1: Azure's physical structure
 
-## הדגמה <bdi dir="ltr">1</bdi> — ארגון משאבים, <bdi dir="ltr">Tags</bdi> ו־<bdi dir="ltr">CanNotDelete</bdi>
+**Slides:** 6 · **Mode:** read-only
 
-**מטרה:** להמחיש <bdi dir="ltr">Lifecycle</bdi> משותף, אי־ירושה אוטומטית של <bdi dir="ltr">Tags</bdi> וירושת <bdi dir="ltr">Management locks.</bdi>
+1. Use [Microsoft Datacenters: Explore a datacenter](https://datacenters.microsoft.com/globe/explore/datacenter) to show what a datacenter looks like. Then use the [Azure global infrastructure overview](https://azure.microsoft.com/en-us/explore/global-infrastructure/) to show how datacenters are grouped into regions and how regions are organized into geographies.
+2. Explain the purpose of region pairs and data-residency boundaries. A paired region is not a guarantee that every service or customer workload is automatically replicated.
+3. In the Azure portal, search for **Regions** or open a resource creation wizard and view its available locations. Close the wizard without deploying anything.
+4. Compare the portal's available regions with the global map. Availability depends on the service and subscription.
 
-**דרישות:** הרשאות יצירת <bdi dir="ltr">RG</bdi> ומשאבי <bdi dir="ltr">Network</bdi>; הרשאת <bdi dir="ltr">Locks</bdi> ב־<bdi dir="ltr">RG.</bdi> המשאבים: <bdi dir="ltr">`vnet-m02-existing`</bdi>, <bdi dir="ltr">`vnet-m02-locktest`</bdi>. אין <bdi dir="ltr">Peering</bdi>, <bdi dir="ltr">Public IP</bdi> או <bdi dir="ltr">VM</bdi> ולכן אין חיוב <bdi dir="ltr">Compute.</bdi>
+**Check:** Participants can distinguish datacenters, regions, region pairs, and geographies, and understand that selecting a region does not automatically provide cross-region disaster recovery.
 
-### צעדים
+## Demo 2: Azure subscriptions
 
-1. **<bdi dir="ltr">Resource groups > Create</bdi>**: המינוי המאושר, <bdi dir="ltr">`rg-az104-m02-demo`</bdi>, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**. ב־**<bdi dir="ltr">Tags</bdi>** הוסיפו <bdi dir="ltr">`DemoOwner=AZ104-M02`</bdi> ו־<bdi dir="ltr">`CostCenter=AZ104-Class`</bdi> > **<bdi dir="ltr">Review + create > Create</bdi>**.
-2. **<bdi dir="ltr">Virtual networks > Create</bdi>**: אותו <bdi dir="ltr">RG</bdi>, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`vnet-m02-existing`</bdi>, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**. ב־**<bdi dir="ltr">IP addresses</bdi>** הגדירו <bdi dir="ltr">`10.22.0.0/16`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-demo`</bdi> עם <bdi dir="ltr">`10.22.1.0/24`</bdi>; מחקו <bdi dir="ltr">Subnet</bdi> ברירת מחדל אם הוא מתנגש. ב־<bdi dir="ltr">Security</bdi> אל תפעילו <bdi dir="ltr">Bastion</bdi>, <bdi dir="ltr">Firewall</bdi> או <bdi dir="ltr">DDoS paid plan.</bdi> אל תוסיפו <bdi dir="ltr">Tags</bdi> ל־<bdi dir="ltr">VNet.</bdi> צרו.
-3. פתחו **<bdi dir="ltr">VNet > Tags</bdi>**: <bdi dir="ltr">Tag</bdi> ה־<bdi dir="ltr">CostCenter</bdi> של ה־<bdi dir="ltr">RG</bdi> אינו מועתק אוטומטית. חזרו ל־<bdi dir="ltr">RG</bdi> ובדקו שה־<bdi dir="ltr">Tag</bdi> שם קיים.
-4. צרו <bdi dir="ltr">VNet</bdi> שני <bdi dir="ltr">`vnet-m02-locktest`</bdi> באותו <bdi dir="ltr">RG</bdi> ואזור, <bdi dir="ltr">`10.23.0.0/16`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-demo`</bdi> עם <bdi dir="ltr">`10.23.1.0/24`</bdi>, ללא שירותים נוספים.
-5. ב־**<bdi dir="ltr">RG > Locks > Add</bdi>** צרו <bdi dir="ltr">`lock-m02-demo`</bdi>, <bdi dir="ltr">Lock type</bdi> **<bdi dir="ltr">Delete</bdi>**. זהו <bdi dir="ltr">CanNotDelete</bdi>, לא <bdi dir="ltr">ReadOnly.</bdi>
-6. ב־<bdi dir="ltr">`vnet-m02-locktest`</bdi> נסו **<bdi dir="ltr">Delete</bdi>** ואשרו רק את שמו. המחיקה אמורה להיכשל בגלל <bdi dir="ltr">Lock.</bdi> זו בדיקת מחיקה של משאב ריק שבבעלות הדמו בלבד.
-7. ב־**<bdi dir="ltr">VNet > Tags</bdi>** הוסיפו <bdi dir="ltr">`DemoTest=LockAllowsUpdate`</bdi> ושמרו: <bdi dir="ltr">Lock</bdi> מסוג <bdi dir="ltr">Delete</bdi> אינו מונע עדכון.
-8. חזרו ל־**<bdi dir="ltr">RG > Locks</bdi>** והסירו **רק** <bdi dir="ltr">`lock-m02-demo`</bdi>. מחקו כעת את <bdi dir="ltr">`vnet-m02-locktest`</bdi> ובדקו שנעלם מרשימת המשאבים.
+**Slides:** 7–9 · **Mode:** read-only
 
-**תוצאה ואימות:** <bdi dir="ltr">Tag</bdi> אינו יורש אוטומטית; <bdi dir="ltr">Delete</bdi> נחסם בזמן <bdi dir="ltr">Lock</bdi> ומצליח אחרי הסרתו; כתיבה ל־<bdi dir="ltr">Tag</bdi> אפשרית תחת <bdi dir="ltr">CanNotDelete.</bdi>
+1. In **Subscriptions**, open a subscription you are authorized to view. Avoid copying or sharing its identifiers.
+2. Explain that a subscription is a logical boundary for Azure services, access management, and billing, and is associated with a Microsoft Entra tenant.
+3. Discuss the subscription types shown in the presentation: Free, Pay-As-You-Go, CSP, Enterprise, and Student. Availability, credits, and terms vary; do not create a trial, purchase a subscription, or change billing.
 
-**נקודת הוראה:** <bdi dir="ltr">Lock</bdi> פועל על <bdi dir="ltr">Management plane</bdi> ולא מהווה בקרת גישה לנתונים. גם <bdi dir="ltr">Owner</bdi> צריך להסיר <bdi dir="ltr">Lock</bdi> לפני מחיקה. <bdi dir="ltr">Resource group</bdi> אינו ניתן לקינון או לשינוי שם.
+**Check:** Participants can explain the purpose of a subscription and distinguish its billing/access boundary from the tenant and physical Azure regions.
 
-**תקלות נפוצות:** מחיקה מצליחה — בדקו <bdi dir="ltr">Scope</bdi> וסוג <bdi dir="ltr">Lock</bdi>; עדכון <bdi dir="ltr">Tag</bdi> נכשל — בדקו <bdi dir="ltr">ReadOnly</bdi> או <bdi dir="ltr">Policy</bdi> שהורש מלמעלה. אין להסיר <bdi dir="ltr">Lock</bdi> או <bdi dir="ltr">Policy</bdi> שלא נוצרו בדמו.
+## Demo 3: Resource groups
 
-**ניקוי:** <bdi dir="ltr">Lock</bdi> ו־<bdi dir="ltr">VNet</bdi> הבדיקה הוסרו. השאירו <bdi dir="ltr">`vnet-m02-existing`</bdi> ואת <bdi dir="ltr">RG</bdi> להדגמות הבאות; אם עוצרים כאן, מחקו רק <bdi dir="ltr">RG</bdi> זה אחרי בדיקת רשימת משאביו.
+**Slide:** 10 · **Mode:** create one dedicated resource group
 
-## הדגמה <bdi dir="ltr">2</bdi> — <bdi dir="ltr">Role definition</bdi> מול <bdi dir="ltr">Role assignment</bdi>
+1. In **Resource groups > Create**, select your authorized subscription and a region. Create `rg-az104-m02-demo`.
+2. Open the resource group and review its overview. Explain that it is a logical container for Azure resources; resources in one group can be different types and can reside in different regions.
+3. Show that resource groups cannot be nested or renamed. Do not move resources or use an existing production group for this exercise.
 
-**מטרה:** ליצור <bdi dir="ltr">Reader</bdi> על <bdi dir="ltr">RG</bdi> אחד ולבדוק שהגישה אינה מאפשרת כתיבה.
+**Check:** The dedicated resource group appears in the selected subscription. Keep it for the following demos.
 
-**דרישות:** <bdi dir="ltr">Role assignment write/delete</bdi> ב־<bdi dir="ltr">RG</bdi>; חשבון בדיקה <bdi dir="ltr">Cloud-only</bdi> שסופק למעבדה ללא תפקידי <bdi dir="ltr">Azure</bdi> קיימים, למשל המשתמש מה־[מדריך <bdi dir="ltr">Module 01</bdi>](../Module%2001%20-%20Identity/Demo-Guide.md). אין ליצור משתמש חדש באמצעות <bdi dir="ltr">Azure RBAC.</bdi> אם אין חשבון כזה, מסתפקים בבדיקת <bdi dir="ltr">Definition</bdi> ו־<bdi dir="ltr">Check access.</bdi>
+## Demo 4: Management groups
 
-### צעדים
+**Slide:** 12 · **Mode:** create one temporary, empty management group in a dedicated non-production tenant
 
-1. ב־**<bdi dir="ltr">rg-az104-m02-demo > Access control</bdi> (<bdi dir="ltr">IAM</bdi>) > <bdi dir="ltr">Roles</bdi>**, חפשו **<bdi dir="ltr">Reader</bdi>**, פתחו **<bdi dir="ltr">View > Permissions</bdi>**. הציגו קריאה ב־<bdi dir="ltr">Management plane.</bdi> השוו ל־<bdi dir="ltr">Contributor</bdi> ול־<bdi dir="ltr">Owner</bdi> בלי להקצות אותם.
-2. ב־**<bdi dir="ltr">Check access</bdi>** חפשו רק את חשבון הבדיקה. בדקו אם כבר קיימת גישה בירושה מהמינוי. אם כן, אין להסיר אותה; בחרו חשבון אחר שסופק מראש או בצעו קריאה בלבד.
-3. **<bdi dir="ltr">Add > Add role assignment</bdi>**: <bdi dir="ltr">Role</bdi> **<bdi dir="ltr">Reader</bdi>** > **<bdi dir="ltr">Next</bdi>**, <bdi dir="ltr">Assign access to</bdi> **<bdi dir="ltr">User</bdi>, <bdi dir="ltr">group</bdi>, <bdi dir="ltr">or service principal</bdi>**, **<bdi dir="ltr">Select members</bdi>** ובחרו את משתמש הבדיקה המדויק > **<bdi dir="ltr">Review + assign</bdi>**. אם קיים מסך <bdi dir="ltr">Assignment type</bdi>, בחרו **<bdi dir="ltr">Active</bdi>**; אין להפעיל <bdi dir="ltr">Eligible/PIM</bdi> לצורך הדגמה זו.
-4. ב־**<bdi dir="ltr">Role assignments</bdi>** סננו למשתמש: <bdi dir="ltr">Scope</bdi> צריך להיות **<bdi dir="ltr">This resource</bdi>** / ה־<bdi dir="ltr">RG</bdi> הנוכחי, לא <bdi dir="ltr">Subscription.</bdi> רשמו את ההקצאה שיצרתם.
-5. אופציונלי: היכנסו עם חשבון הבדיקה לחלון <bdi dir="ltr">InPrivate.</bdi> המרצה מספק קישור **<bdi dir="ltr">RG > Overview</bdi>** באמצעות כתובת הפורטל של ה־<bdi dir="ltr">RG</bdi>, ללא פרסום מזהי המינוי. לאחר <bdi dir="ltr">propagation</bdi> אמור לראות את <bdi dir="ltr">`vnet-m02-existing`</bdi>.
-6. כמשתמש בדיקה, פתחו **<bdi dir="ltr">VNet > Tags</bdi>**, נסו להוסיף <bdi dir="ltr">`ReaderAttempt=ShouldFail`</bdi> ולשמור. פעולה אמורה להיות לא זמינה או להיכשל ב־<bdi dir="ltr">Authorization.</bdi> אם הצליחה, קיימת גישה נוספת — עצרו, בדקו <bdi dir="ltr">Check access</bdi>, ולא מסירים הרשאות מקוריות.
-7. חזרו כמרצה ל־**<bdi dir="ltr">RG > Activity log</bdi>**, סננו זמן ופעולות **<bdi dir="ltr">Create role assignment</bdi>** / **<bdi dir="ltr">Delete role assignment</bdi>**. הציגו רק אירועי הדמו; ייתכן עיכוב בתצוגה.
+Create a management group only in a dedicated non-production tenant you control. Do not do this in a shared or production tenant. If you cannot safely create one, use the read-only alternative below.
 
-**תוצאה ואימות:** ההקצאה נראית ב־<bdi dir="ltr">Scope</bdi> המדויק, <bdi dir="ltr">Reader</bdi> יכול לקרוא ולא לכתוב. בדיקת <bdi dir="ltr">UI</bdi> ללא כניסה נוספת מוכיחה הגדרת <bdi dir="ltr">Assignment</bdi>, לא הרשאה אפקטיבית.
+1. Open **Management groups** and view the hierarchy. Identify the root and any existing sandbox parent. Do not move a subscription or alter an existing group.
+2. Select **+ Create**. Enter ID `mg-az104-m02-demo` and display name `AZ-104 Module 02 Demo`. Choose an authorized sandbox parent if available. Otherwise, create it under the root only in your dedicated non-production tenant. Creating a group under the root may assign you **Owner** on that new group.
+3. Verify that the new group appears under the selected parent and contains no subscriptions or child groups. Explain that management groups organize subscriptions and provide a higher governance scope. Policies assigned at a management-group scope can apply to descendant subscriptions; cost reporting can aggregate spend across the hierarchy.
+4. If creation is blocked by hierarchy protection or missing permission, do not change protection or elevate your access. Use the existing hierarchy or the diagram in the presentation.
 
-**נקודת הוראה:** <bdi dir="ltr">RBAC</bdi> הוא מודל הרשאות מצטברות; <bdi dir="ltr">Reader</bdi> לא מבטל <bdi dir="ltr">Contributor</bdi> שהתקבל דרך קבוצה. <bdi dir="ltr">Entra User Administrator</bdi> אינו אותו <bdi dir="ltr">Role</bdi> כמו <bdi dir="ltr">Azure Reader.</bdi>
+**Check:** Participants can identify the relationship between management groups, subscriptions, and resource groups without changing the existing hierarchy.
 
-**תקלות נפוצות:** **<bdi dir="ltr">Add role assignment</bdi>** אפור — חסרה הרשאת <bdi dir="ltr">Authorization</bdi>; אין לבקש <bdi dir="ltr">Owner</bdi> למינוי. משתמש אינו רואה <bdi dir="ltr">RG</bdi> — בדקו <bdi dir="ltr">Tenant</bdi>, <bdi dir="ltr">propagation</bdi> וכניסה מחדש. <bdi dir="ltr">Reader</bdi> אינו בהכרח רשאי לקרוא <bdi dir="ltr">Blob data.</bdi>
+**Cleanup:** Delete only the empty management group you created. Open its details, select **Delete**, and confirm the group ID. If it contains a subscription or child group, stop and do not delete it.
 
-**ניקוי:** ב־<bdi dir="ltr">IAM</bdi> הסירו רק הקצאת <bdi dir="ltr">Reader</bdi> שיצרתם למשתמש ב־<bdi dir="ltr">RG</bdi> הזה. אם <bdi dir="ltr">`ReaderAttempt`</bdi> נוצר בגלל הרשאה נוספת, המרצה יסיר את <bdi dir="ltr">Tag</bdi> הבדיקה בלבד. אין למחוק משתמש שסופק מראש.
+## Demo 5: Tags, cost management, and budgets
 
-## הדגמה <bdi dir="ltr">3</bdi> — <bdi dir="ltr">Policy</bdi> מסוג <bdi dir="ltr">Deny</bdi> ו־<bdi dir="ltr">Initiative</bdi>
+**Slides:** 13–14 · **Mode:** tag the dedicated resource group; budget is optional
 
-**מטרה:** לראות <bdi dir="ltr">Enforcement</bdi> בזמן יצירה ולהבדיל בין <bdi dir="ltr">Definition</bdi>, <bdi dir="ltr">Assignment</bdi> ו־<bdi dir="ltr">Compliance.</bdi>
+1. Open `rg-az104-m02-demo > Tags` and add `CostCenter=AZ104-Class` and `DemoOwner=AZ104-M02`. Save the tags.
+2. If the group contains a test resource you control, inspect its **Tags** page. Resource-group tags are not automatically copied to resources. Do not create a resource solely to demonstrate this.
+3. Open **Cost Management > Cost analysis** at the resource-group scope. Select **Current month** and group by **Resource**. Empty or zero cost data is expected if the group has no resources.
+4. Optional: If budgets are supported at this scope and you have permission, create a monthly budget named `budget-m02-demo` with a small amount, such as `10` in the displayed currency. Use dates accepted by the portal.
+5. Set actual-cost alert thresholds, such as 80% and 100%, and use an email address you control and monitor. Do not create an Action group or spend money to trigger an alert. If you cannot configure notifications safely, review the wizard and close it without saving.
+6. If you created a budget, verify its scope, amount, and thresholds. Cost data is delayed and is not real-time.
 
-**דרישות:** <bdi dir="ltr">Resource Policy Contributor</bdi>; <bdi dir="ltr">RG</bdi> ו־<bdi dir="ltr">VNet</bdi> קיימים מהדגמה <bdi dir="ltr">1.</bdi> יצירת <bdi dir="ltr">Initiative definition</bdi> דורשת הרשאה מתאימה במינוי — אם חסרה, בצעו רק <bdi dir="ltr">Assignment</bdi> של <bdi dir="ltr">Built-in policy</bdi> ב־<bdi dir="ltr">RG.</bdi>
+**Check:** A tag is metadata for organizing and reporting on resources. A budget sends alerts; it does not stop resources or cap spending.
 
-### צעדים — <bdi dir="ltr">Assignment</bdi> יחיד
+**Cleanup:** Delete only `budget-m02-demo` if you created it. Keep the resource group until the remaining demos are complete.
 
-1. **<bdi dir="ltr">Policy > Definitions</bdi>**, חפשו <bdi dir="ltr">Built-in</bdi> בשם **<bdi dir="ltr">Require a tag and its value on resources</bdi>**. פתחו את <bdi dir="ltr">JSON</bdi> והצביעו על <bdi dir="ltr">Effect</bdi> מסוג <bdi dir="ltr">`deny`</bdi>.
-2. **<bdi dir="ltr">Assign policy</bdi>**: ב־**<bdi dir="ltr">Scope</bdi>** בחרו את מינוי המעבדה ואז **<bdi dir="ltr">Resource group</bdi> = <bdi dir="ltr">rg-az104-m02-demo</bdi>**. <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`m02-require-costcenter`</bdi>, <bdi dir="ltr">Policy enforcement</bdi> **<bdi dir="ltr">Enabled</bdi>**. אין לבחור <bdi dir="ltr">Scope</bdi> של מינוי שלם.
-3. ב־**<bdi dir="ltr">Parameters</bdi>** הגדירו <bdi dir="ltr">Tag Name</bdi> <bdi dir="ltr">`CostCenter`</bdi>, <bdi dir="ltr">Tag Value</bdi> <bdi dir="ltr">`AZ104-Class`</bdi>. ב־<bdi dir="ltr">Non-compliance message</bdi> אפשר להזין <bdi dir="ltr">`Demo only: CostCenter is required`</bdi>. אין <bdi dir="ltr">Managed identity</bdi> ל־<bdi dir="ltr">Deny.</bdi> **<bdi dir="ltr">Review + create > Create</bdi>**.
-4. המתינו מספר דקות להפצת <bdi dir="ltr">Assignment.</bdi> צרו <bdi dir="ltr">VNet</bdi> בשם <bdi dir="ltr">`vnet-m02-denied`</bdi>, באותו <bdi dir="ltr">RG</bdi> ואזור, <bdi dir="ltr">`10.24.0.0/16`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-demo`</bdi> עם <bdi dir="ltr">`10.24.1.0/24`</bdi>, ללא <bdi dir="ltr">Tags.</bdi> יצירה אמורה להיכשל ב־<bdi dir="ltr">`RequestDisallowedByPolicy`</bdi>.
-5. פתחו את פרטי הכשל ובדקו שה־<bdi dir="ltr">Assignment</bdi> החוסם הוא <bdi dir="ltr">`m02-require-costcenter`</bdi>. אם זו <bdi dir="ltr">Policy</bdi> אחרת שירשה המעבדה, אין לשנות אותה. אם ה־<bdi dir="ltr">VNet</bdi> נוצר לפני הפצת המדיניות, אין להציג זאת כהצלחה של <bdi dir="ltr">Deny.</bdi>
-6. באותו אשף הוסיפו <bdi dir="ltr">`CostCenter=AZ104-Class`</bdi> וצרו מחדש. בדקו **<bdi dir="ltr">Overview</bdi>** ו־**<bdi dir="ltr">Tags</bdi>** של <bdi dir="ltr">`vnet-m02-denied`</bdi>. אם יצירה מוקדמת הצליחה, הוסיפו לו את ה־<bdi dir="ltr">Tag</bdi> כמרצה במקום למחוק משאבים אחרים.
-7. **<bdi dir="ltr">Policy > Compliance</bdi>**, סננו ל־<bdi dir="ltr">Assignment.</bdi> <bdi dir="ltr">`vnet-m02-existing`</bdi> היה ללא <bdi dir="ltr">Tag</bdi> לפני <bdi dir="ltr">Assignment</bdi> ועשוי להופיע <bdi dir="ltr">Non-compliant</bdi> לאחר הערכה. <bdi dir="ltr">Deny</bdi> אינו מוסיף <bdi dir="ltr">Tag</bdi> למשאב קיים.
+## Demo 6: Azure Policy definitions, initiatives, and assignments
 
-### הרחבה — <bdi dir="ltr">Initiative</bdi> עם אותו <bdi dir="ltr">Scope</bdi> מוגבל
+**Slides:** 18–20 · **Mode:** assign policies only to the dedicated resource group
 
-1. מחקו **רק** <bdi dir="ltr">Assignment</bdi> <bdi dir="ltr">`m02-require-costcenter`</bdi> כדי למנוע שתי הקצאות מיותרות.
-2. **<bdi dir="ltr">Policy > Definitions > + Initiative definition</bdi>**: <bdi dir="ltr">Definition location</bdi> מינוי המעבדה, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`m02-governance-demo`</bdi>, <bdi dir="ltr">Category</bdi> <bdi dir="ltr">`Demo`</bdi>.
-3. הוסיפו שתי <bdi dir="ltr">Built-in policies:</bdi> **<bdi dir="ltr">Require a tag and its value on resources</bdi>** ו־**<bdi dir="ltr">Allowed locations</bdi>**.
-4. הגדירו <bdi dir="ltr">Parameters</bdi> של ה־<bdi dir="ltr">Tag</bdi> כערכים קבועים <bdi dir="ltr">`CostCenter`</bdi>, <bdi dir="ltr">`AZ104-Class`</bdi>, ואת רשימת המיקומים ל־**<bdi dir="ltr">West Europe</bdi>**. אם הממשק מציע ליצור <bdi dir="ltr">Initiative parameters</bdi>, אפשר במקום זאת להגדיר פרמטרים ולספק ערכים אלה ב־<bdi dir="ltr">Assignment</bdi>; ודאו במסך הסיכום את שני הסטים.
-5. שמרו <bdi dir="ltr">Definition ></bdi> **<bdi dir="ltr">Assign initiative</bdi>**. <bdi dir="ltr">Scope</bdi> **רק <bdi dir="ltr">RG</bdi> הדמו**, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`m02-initiative-assignment`</bdi>, <bdi dir="ltr">Enforcement</bdi> **<bdi dir="ltr">Enabled</bdi>**. בדקו <bdi dir="ltr">Compliance</bdi> של כל <bdi dir="ltr">Policy</bdi> בנפרד; אין צורך לפרוס משאב באזור אחר.
+**Requirements:** Permission to create policy assignments at the resource-group scope. Creating a custom initiative definition also requires permission to create definitions at the subscription scope. If you do not have it, review the built-in definitions and use the read-only steps.
 
-**תוצאה ואימות:** ניסיון יצירה ללא <bdi dir="ltr">Tag</bdi> נחסם לאחר הפצה, ניסיון עם <bdi dir="ltr">Tag</bdi> מותר, ו־<bdi dir="ltr">Initiative</bdi> מאגדת שתי בדיקות. <bdi dir="ltr">Compliance dashboard</bdi> יכול להתעדכן לאחר זמן רב יותר מתגובת <bdi dir="ltr">Deny.</bdi>
+1. Open **Policy > Definitions** and find the built-in policy **Require a tag and its value on resources**. Review its parameters and effect.
+2. Assign the policy to `rg-az104-m02-demo` only. Name it `m02-require-costcenter`, set **Tag Name** to `CostCenter` and **Tag Value** to `AZ104-Class`, and leave enforcement enabled. Do not assign it at subscription or management-group scope.
+3. Verify the assignment name, scope, and parameters under **Policy > Assignments**. If the resource group has no resources, there may be no resource compliance results; do not deploy a resource just to generate a result.
+4. Remove only the single-policy assignment created above before continuing.
+5. Optional: Under **Policy > Definitions > + Initiative definition**, create `m02-governance` at your subscription scope. Add **Require a tag and its value on resources** and **Allowed locations**. If creating definitions at subscription scope is not authorized, stop after the built-in policy demo.
+6. Assign the initiative only to `rg-az104-m02-demo`. Set the tag parameters to `CostCenter` and `AZ104-Class`; set allowed locations to the region selected for the exercise. Depending on the portal, provide these values in the definition or in the assignment, and confirm them in the summary.
+7. Verify the initiative assignment and its scope under **Policy > Assignments**. If there are test resources in the group, review their compliance after evaluation. Compliance results can take time to appear.
 
-**נקודת הוראה:** <bdi dir="ltr">Azure Policy</bdi> בודקת תכונות משאב; <bdi dir="ltr">Azure RBAC</bdi> בודק מי יכול לבצע פעולה. הרשאת <bdi dir="ltr">Contributor</bdi> אינה עוקפת <bdi dir="ltr">Deny.</bdi>
+**Check:** A policy definition describes a rule; an initiative groups policy definitions; an assignment applies a definition or initiative to a scope. Keep the assignment at the dedicated resource-group scope.
 
-**תקלות נפוצות:** ללא חסימה — בדקו <bdi dir="ltr">Scope</bdi>, <bdi dir="ltr">Enforcement</bdi> ופרמטרים והמתינו להפצה. <bdi dir="ltr">Compliance</bdi> ריק — המתינו לסריקה, אל תייצרו עומס משאבים. <bdi dir="ltr">Resource type</bdi> שאינו תומך <bdi dir="ltr">Tags</bdi> אינו מתאים לתרחיש; <bdi dir="ltr">VNet</bdi> תומך.
+**Cleanup:** Remove only the assignments created for this demo. Delete the custom initiative definition only after its assignment is removed. Do not delete built-in definitions.
 
-**ניקוי:** לפני הדגמה <bdi dir="ltr">4</bdi>, הסירו רק <bdi dir="ltr">Assignments</bdi> של הדמו, כולל <bdi dir="ltr">Initiative assignment.</bdi> מחקו את <bdi dir="ltr">Initiative definition</bdi> <bdi dir="ltr">`m02-governance-demo`</bdi> אחרי הסרת הקצאתו. אין למחוק <bdi dir="ltr">Built-in definitions.</bdi> מחקו רק <bdi dir="ltr">`vnet-m02-denied`</bdi>; השאירו את <bdi dir="ltr">VNet</bdi> הקיים ללא <bdi dir="ltr">CostCenter.</bdi>
+## Demo 7: Azure RBAC roles, definitions, and assignments
 
-## הדגמה <bdi dir="ltr">4</bdi> — <bdi dir="ltr">Inherit tag</bdi> ו־<bdi dir="ltr">Remediation</bdi>, אופציונלי
+**Slides:** 24–28 · **Mode:** review role definitions; a Reader assignment is optional
 
-**מטרה:** לתקן משאב קיים באמצעות <bdi dir="ltr">Modify</bdi>, בניגוד ל־<bdi dir="ltr">Deny</bdi> מהדגמה <bdi dir="ltr">3.</bdi>
+1. Open `rg-az104-m02-demo > Access control (IAM) > Roles`. Review the built-in **Reader** role and its permissions. Compare it with **Contributor** and **Owner** without assigning those roles.
+2. Explain that a role definition is a set of permissions, a security principal is the user, group, or service principal receiving access, and a role assignment binds the two at a scope.
+3. Optional: If you already have permission to create custom role definitions at this scope, use **Add custom role > Start from scratch** to create a read-only role named `m02-rg-metadata-reader`. Add only the action `Microsoft.Resources/subscriptions/resourceGroups/read`, leave **NotActions** and **DataActions** empty, and make the dedicated resource group its only assignable scope. Do not assign this custom role. If you lack permission, inspect the built-in Reader definition instead.
+4. Optional: If you have permission to create role assignments and have a test identity you control, use **Add > Add role assignment** to assign **Reader** to that identity at this resource-group scope. Before creating it, check **Check access** for existing or inherited permissions; do not remove permissions you did not create.
+5. If you created the Reader assignment, sign in as the test identity in a private browser window and confirm it can view the resource group. Do not attempt to modify resources. Role-assignment propagation may take time.
 
-**דרישות:** <bdi dir="ltr">RG</bdi> עם <bdi dir="ltr">`CostCenter=AZ104-Class`</bdi>, <bdi dir="ltr">`vnet-m02-existing`</bdi> ללא <bdi dir="ltr">Tag</bdi> זה; אין <bdi dir="ltr">Assignment Deny</bdi> מהדגמה הקודמת. <bdi dir="ltr">Resource Policy Contributor</bdi> וכן <bdi dir="ltr">Role assignment write</bdi> ב־<bdi dir="ltr">RG.</bdi> אם הפורטל מבקש להעניק תפקיד מחוץ ל־<bdi dir="ltr">RG</bdi>, עצרו ועברו לקריאה בלבד.
+**Check:** The role definition specifies permissions; the assignment grants those permissions to a principal at a scope. Azure RBAC roles control Azure resource access and are separate from Microsoft Entra directory roles.
 
-### צעדים
+**Cleanup:** Remove only the Reader assignment and custom role definition you created. Remove the assignment before deleting its custom role definition. Do not delete built-in roles or test identities used elsewhere.
 
-1. **<bdi dir="ltr">Policy > Definitions</bdi>**: חפשו **<bdi dir="ltr">Inherit a tag from the resource group if missing</bdi>**, פתחו את <bdi dir="ltr">Definition</bdi> ואמתו <bdi dir="ltr">Effect</bdi> <bdi dir="ltr">`modify`</bdi> ו־<bdi dir="ltr">Role definition</bdi> המינימלי שנדרש, בדרך כלל **<bdi dir="ltr">Tag Contributor</bdi>**.
-2. <span dir="ltr">**Assign policy**: Scope **rg-az104-m02-demo**, Name `m02-inherit-costcenter`, Parameter Tag Name `CostCenter`.</span>
-3. ב־**<bdi dir="ltr">Remediation / Managed identity</bdi>** בחרו **<bdi dir="ltr">Create a managed identity</bdi>**, <bdi dir="ltr">System assigned</bdi>, <bdi dir="ltr">Location</bdi> **<bdi dir="ltr">West Europe</bdi>**. אין צורך ב־<bdi dir="ltr">VM</bdi> או בסיסמה. אל תסמנו יצירת <bdi dir="ltr">Remediation</bdi> אוטומטית אם רוצים להראות את השלב בנפרד.
-4. **<bdi dir="ltr">Review + create</bdi>**. ב־**<bdi dir="ltr">RG > IAM</bdi>** אמתו שלזהות ה־<bdi dir="ltr">Assignment</bdi> ניתנה רק ההרשאה הדרושה ב־<bdi dir="ltr">RG.</bdi> הפורטל יכול להעניק אותה אוטומטית רק אם ליוצר יש <bdi dir="ltr">Role assignment write.</bdi> אין להוסיף <bdi dir="ltr">Contributor</bdi> במינוי כפתרון.
-5. ב־**<bdi dir="ltr">Policy > Compliance</bdi>** סננו ל־<bdi dir="ltr">Assignment</bdi> וחכו לזיהוי ה־<bdi dir="ltr">VNet</bdi> כ־<bdi dir="ltr">Non-compliant.</bdi> אם הזמן קצר, אפשר להציג את <bdi dir="ltr">Definition</bdi> וה־<bdi dir="ltr">Identity</bdi> ולא לטעון שהמשאב כבר תוקן.
-6. **<bdi dir="ltr">Policy > Remediation > Create remediation task</bdi>**: בחרו את <bdi dir="ltr">Assignment</bdi>, <bdi dir="ltr">Scope RG</bdi> זה והאזור **<bdi dir="ltr">West Europe</bdi>**. אם מוצעת אפשרות **<bdi dir="ltr">Re-evaluate resource compliance before remediating</bdi>**, אפשר לבחור בה. ודאו שרשימת המשאבים כוללת רק משאבי הדמו > **<bdi dir="ltr">Remediate</bdi>**.
-7. עקבו אחרי <bdi dir="ltr">Task status.</bdi> לאחר הצלחה פתחו **<bdi dir="ltr">vnet-m02-existing > Tags</bdi>**: מצופה <bdi dir="ltr">`CostCenter=AZ104-Class`</bdi>. <bdi dir="ltr">Compliance</bdi> עשוי להשתנות ל־<bdi dir="ltr">Compliant</bdi> רק בהערכה הבאה.
+## Demo 8: Azure resource locks
 
-**תוצאה ואימות:** הצלחת <bdi dir="ltr">Task</bdi> ובדיקה ישירה של <bdi dir="ltr">Tag</bdi> הן הוכחת התיקון. <bdi dir="ltr">Pending</bdi> אינו הצלחה; במקרה של זמן ממושך השתמשו במעבדה מוכנה מראש או בתצוגת קריאה.
+**Slide:** 40. Slide 12 also introduces locks in the resource hierarchy section. **Mode:** create and remove one lock on the dedicated resource group
 
-**נקודת הוראה:** <bdi dir="ltr">Assignment</bdi> של <bdi dir="ltr">Modify</bdi> לא משנה מיד את כל המשאבים הקיימים. <bdi dir="ltr">Remediation</bdi> משתמשת ב־<bdi dir="ltr">Managed identity</bdi> עם הרשאות משלה; היא אינה פועלת בשם הסטודנט.
+**Requirements:** Permission to create and delete locks at the resource-group scope. Use only `rg-az104-m02-demo`.
 
-**תקלות נפוצות:** <bdi dir="ltr">Remediation</bdi> ללא הרשאה — בדקו <bdi dir="ltr">Tag Contributor</bdi> של זהות <bdi dir="ltr">Assignment</bdi> ב־<bdi dir="ltr">RG.</bdi> אין <bdi dir="ltr">Tag</bdi> ב־<bdi dir="ltr">RG</bdi> — הוסיפו את <bdi dir="ltr">Tag</bdi> הדמו. <bdi dir="ltr">Tag</bdi> קיים עם ערך אחר — <bdi dir="ltr">`if missing`</bdi> אינו מחליף אותו.
+1. Open `rg-az104-m02-demo > Locks > Add`.
+2. Create a lock named `lock-m02-demo` with lock type **Delete**. Do not use a **Read-only** lock.
+3. From **Resource groups**, try to delete `rg-az104-m02-demo`. The delete operation should be blocked by the lock. If the portal unexpectedly allows deletion to proceed, cancel immediately and do not confirm.
+4. Return to the resource group's **Locks** page and remove only `lock-m02-demo`. Verify that the resource group still exists.
 
-**ניקוי:** המתינו לסיום <bdi dir="ltr">Task</bdi>, מחקו <bdi dir="ltr">Assignment</bdi> זה בלבד, ובדקו והסירו רק <bdi dir="ltr">Role assignment</bdi> של הזהות שנוצרה לדמו אם נשאר. <bdi dir="ltr">System-assigned identity</bdi> קשורה ל־<bdi dir="ltr">Assignment.</bdi> אין למחוק זהות משותפת. משאבי <bdi dir="ltr">RG</bdi> יימחקו בניקוי הסופי.
+**Check:** A **Delete** lock prevents deletion at its scope. It does not prevent other updates and is not a substitute for Azure RBAC.
 
-## הדגמה <bdi dir="ltr">5</bdi> — היררכיה, <bdi dir="ltr">Quota</bdi> ועלויות
+**Cleanup:** Remove the lock before the final resource-group cleanup. Do not remove any lock you did not create.
 
-**מטרה:** לחבר <bdi dir="ltr">Scope</bdi> של <bdi dir="ltr">Governance</bdi> למבנה ארגוני ולבקרת עלויות ללא הוצאות יזומות.
+## Final cleanup
 
-**דרישות:** קריאה למינוי ול־<bdi dir="ltr">Quotas</bdi>; <bdi dir="ltr">Cost Management Reader</bdi> לקריאת עלויות, ו־<bdi dir="ltr">Cost Management Contributor</bdi> ב־<bdi dir="ltr">RG</bdi> ליצירת <bdi dir="ltr">Budget</bdi> אם נתמך בסוג המינוי. להצגת <bdi dir="ltr">Management groups</bdi> דרושה הרשאת קריאה קיימת. אין לשנות <bdi dir="ltr">Billing</bdi> הרשאות.
+1. Remove any remaining role assignments, policy assignments, budgets, or custom role and initiative definitions that you created. Remove assignments before deleting their custom definitions.
+2. Confirm `lock-m02-demo` is removed.
+3. Review the resources in `rg-az104-m02-demo`. Delete the resource group only after confirming that it contains no resources you need to keep and no pre-existing objects.
+4. Delete the temporary management group only if it is still empty and you created it for this demo.
 
-### צעדים
+## References
 
-1. **<bdi dir="ltr">Management groups</bdi>**: אם נגיש, הציגו רק ענף המעבדה ואת מקומו מעל <bdi dir="ltr">Subscription.</bdi> אין ליצור <bdi dir="ltr">Top-level group</bdi> או להזיז מינוי; אם אינו נגיש, השתמשו בתרשים בשקופיות <bdi dir="ltr">3</bdi> ו־<bdi dir="ltr">12.</bdi>
-2. **<bdi dir="ltr">Subscriptions ></bdi> מינוי המעבדה > <bdi dir="ltr">Usage + quotas</bdi>**, או **<bdi dir="ltr">Quotas > Compute</bdi>**: סננו **<bdi dir="ltr">West Europe</bdi>**. הציגו <bdi dir="ltr">Family quota</bdi> ו־<bdi dir="ltr">Total regional vCPUs</bdi> בקריאה בלבד. אין ללחוץ **<bdi dir="ltr">Request increase</bdi>**.
-3. ב־**<bdi dir="ltr">RG > Cost Management > Cost analysis</bdi>**, או דרך **<bdi dir="ltr">Cost Management > Change scope</bdi>** ובחירת <bdi dir="ltr">RG</bdi> הדמו, בחרו <bdi dir="ltr">Current month</bdi> וקיבוץ לפי <bdi dir="ltr">Resource.</bdi> נתונים אפסיים או ריקים ב־<bdi dir="ltr">RG</bdi> חדש הם תקינים.
-4. אופציונלי: באותו <bdi dir="ltr">Scope</bdi> בחרו **<bdi dir="ltr">Budgets > Add</bdi>**. <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`budget-m02-demo`</bdi>, <bdi dir="ltr">Reset period</bdi> **<bdi dir="ltr">Monthly</bdi>**, <bdi dir="ltr">Amount</bdi> <bdi dir="ltr">`10`</bdi> במטבע שמוצג בפועל, <bdi dir="ltr">Start date</bdi> תחילת החודש הנוכחי, <bdi dir="ltr">End date</bdi> סוף החודש הבא.
-5. ב־<bdi dir="ltr">Alerts</bdi> הגדירו **<bdi dir="ltr">Actual 80</bdi>%** ו־**<bdi dir="ltr">Actual 100</bdi>%**. כתובת <bdi dir="ltr">Notification</bdi> תהיה כתובת מעבדה מאושרת של המרצה, לא כתובת דמה; אין <bdi dir="ltr">Action group.</bdi> אם אין כתובת מאושרת, הציגו את האשף וסגרו בלי <bdi dir="ltr">Create.</bdi>
-6. אם יצרתם, פתחו <bdi dir="ltr">Budget</bdi> ואמתו <bdi dir="ltr">Amount</bdi>, <bdi dir="ltr">Thresholds</bdi> ו־<bdi dir="ltr">Scope.</bdi> אין להוציא כסף כדי לבדוק שליחת התראה. נתוני עלות זמינים בדרך כלל לאחר <bdi dir="ltr">8</bdi>–<bdi dir="ltr">24</bdi> שעות והערכה אינה בזמן אמת.
-7. ב־**<bdi dir="ltr">Advisor > Cost</bdi>**, רק במינוי המעבדה ואם מורשה, בדקו האם קיימות המלצות. אין להתחייב ל־<bdi dir="ltr">Reservation</bdi>, <bdi dir="ltr">Savings plan</bdi> או <bdi dir="ltr">Hybrid Benefit</bdi>; אין להבטיח המלצה ב־<bdi dir="ltr">RG</bdi> ריק.
-
-**תוצאה ואימות:** <bdi dir="ltr">Quota</bdi> נראית בנפרד מ־<bdi dir="ltr">Budget</bdi>; <bdi dir="ltr">Budget</bdi> שנוצר מציג את ספי ההתראה. אין חיוב <bdi dir="ltr">Compute</bdi> מהמשאבים שבמדריך.
-
-**נקודת הוראה:** <bdi dir="ltr">Budget</bdi> שולח התראות ואינו עוצר משאבים או מגביל צריכה. <bdi dir="ltr">Quota</bdi> היא מגבלת שירות, לא תקציב. <bdi dir="ltr">Tag</bdi> יכול לסייע בפילוח אך אינו תחליף ל־<bdi dir="ltr">Scope.</bdi>
-
-**תקלות נפוצות:** <bdi dir="ltr">Cost analysis</bdi> או <bdi dir="ltr">Budget</bdi> לא זמינים — בדקו הרשאות וסוג הסכם; עברו למסמך הרשמי במקום להרחיב גישה. עלות ריקה — המתינו ל־<bdi dir="ltr">Data refresh</bdi>; אין לייצר צריכה מלאכותית.
-
-**ניקוי:** מחקו רק <bdi dir="ltr">`budget-m02-demo`</bdi> אם נוצר. ודאו שאין עוד <bdi dir="ltr">Policy assignment</bdi>, <bdi dir="ltr">Role assignment</bdi> או <bdi dir="ltr">Lock</bdi> של הדמו. ב־**<bdi dir="ltr">Resource groups > rg-az104-m02-demo > Resources</bdi>** בדקו שאין משאבים שלא יצרתם, ואז **<bdi dir="ltr">Delete resource group</bdi>** עם אישור שם ה־<bdi dir="ltr">RG. Definitions</bdi> ברמת מינוי מנקים בנפרד לפי הדגמה <bdi dir="ltr">3.</bdi>
-
-## מקורות <bdi dir="ltr">Microsoft</bdi>
-
-- [<bdi dir="ltr">Resource groups</bdi> בפורטל](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/manage-resource-groups-portal)
-- [<bdi dir="ltr">Resource locks</bdi> ומגבלותיהם](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources)
-- [<bdi dir="ltr">Role assignments</bdi> בפורטל](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal)
-- [<bdi dir="ltr">Azure Policy</bdi> — יצירה וניהול](https://learn.microsoft.com/en-us/azure/governance/policy/tutorials/create-and-manage)
-- [<bdi dir="ltr">Remediation</bdi> ו־<bdi dir="ltr">Managed identity</bdi>](https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources)
-- <span dir="ltr">[Management groups](https://learn.microsoft.com/en-us/azure/governance/management-groups/overview)</span>
-- [<bdi dir="ltr">Budgets</bdi>, התראות ועיכוב נתונים](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
-- [מגבלות ו־<bdi dir="ltr">Quotas</bdi>](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/azure-subscription-service-limits)
-
-</div>
+- [Azure global infrastructure](https://azure.microsoft.com/en-us/explore/global-infrastructure/)
+- [Microsoft Datacenters explorer](https://datacenters.microsoft.com/globe/explore/)
+- [Explore a Microsoft datacenter](https://datacenters.microsoft.com/globe/explore/datacenter)
+- [Azure geographies](https://azure.microsoft.com/en-us/explore/global-infrastructure/geographies/)
+- [Management groups](https://learn.microsoft.com/en-us/azure/governance/management-groups/overview)
+- [Tag resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/tag-resources)
+- [Create budgets and alerts](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets)
+- [Create and manage Azure Policy](https://learn.microsoft.com/en-us/azure/governance/policy/tutorials/create-and-manage)
+- [Azure custom roles](https://learn.microsoft.com/en-us/azure/role-based-access-control/custom-roles-portal)
+- [Create role assignments in the Azure portal](https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-portal)

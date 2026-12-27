@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="980" viewBox="0 0 1400 980" role="img" aria-labelledby="title description">
+  <title id="title">Module 04 Demo 2: Network Security Groups and Application Security Groups</title>
+  <desc id="description">A client with one public IPv4 address connects to two Ubuntu web servers in the same subnet. An NSG is associated with the subnet. A private-IP inbound rule allows HTTP only to the first VM. An Application Security Group containing both VM NICs replaces the private-IP rule and allows HTTP to both VMs.</desc>
+  <defs>
+    <linearGradient id="header" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#102a43"/>
+      <stop offset="1" stop-color="#155e75"/>
+    </linearGradient>
+    <marker id="arrow-green" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#15803d"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 Z" fill="#b91c1c"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #172b4d; }
+      .white { fill: #ffffff; }
+      .muted { fill: #52657a; }
+      .label { font-size: 15px; font-weight: 700; letter-spacing: 1.2px; }
+      .heading { font-size: 24px; font-weight: 700; }
+      .body { font-size: 18px; }
+      .small { font-size: 15px; }
+      .mono { font-family: Consolas, "Courier New", monospace; font-size: 18px; }
+      .green { fill: #166534; }
+      .red { fill: #b91c1c; }
+    </style>
+  </defs>
+
+  <rect width="1400" height="980" fill="#f1f5f9"/>
+  <rect width="1400" height="150" fill="url(#header)"/>
+  <text x="60" y="43" class="white label">AZ-104 / MODULE 04 / DEMO 2</text>
+  <text x="60" y="92" class="white" font-size="40" font-weight="700">NSG rules and Application Security Groups</text>
+  <text x="60" y="127" class="white body">Replace a private-IP allow rule with an ASG rule that groups both web server NICs.</text>
+
+  <text x="60" y="190" class="label muted">CLIENT / INTERNET-BOUND HTTP TRAFFIC</text>
+  <rect x="60" y="210" width="250" height="132" rx="16" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="84" y="245" class="label">CLIENT</text>
+  <text x="84" y="282" class="body" font-weight="700">Public IPv4 /32</text>
+  <text x="84" y="315" class="mono">Source: YOUR-IP</text>
+
+  <rect x="380" y="210" width="960" height="132" rx="16" fill="#ffffff" stroke="#93c5fd" stroke-width="2"/>
+  <rect x="380" y="210" width="960" height="44" rx="16" fill="#dbeafe"/>
+  <rect x="380" y="236" width="960" height="18" fill="#dbeafe"/>
+  <text x="404" y="240" class="label" fill="#1d4ed8">VNET / vnet-m04-nsg-asg-demo / 10.20.0.0/16</text>
+  <text x="404" y="284" class="body" font-weight="700">snet-web / 10.20.10.0/24</text>
+  <text x="404" y="316" class="small muted">NSG nsg-m04-web is associated with the subnet.</text>
+
+  <path d="M 312 276 H 368" fill="none" stroke="#2563eb" stroke-width="4" marker-end="url(#arrow-green)"/>
+  <text x="340" y="262" class="small" text-anchor="middle" font-weight="700">HTTP</text>
+
+  <rect x="450" y="365" width="390" height="255" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="450" y="365" width="390" height="48" rx="18" fill="#eff6ff"/>
+  <rect x="450" y="394" width="390" height="19" fill="#eff6ff"/>
+  <text x="474" y="397" class="label" fill="#1d4ed8">WEB 1 / vm-m04-web1</text>
+  <text x="474" y="445" class="mono" font-weight="700">Private IP: 10.20.10.4</text>
+  <text x="474" y="480" class="body">NIC: nic-m04-web1</text>
+  <text x="474" y="515" class="body">Public IP: PIP 1</text>
+  <rect x="474" y="536" width="342" height="58" rx="10" fill="#ecfdf5"/>
+  <text x="645" y="571" class="body green" text-anchor="middle" font-weight="700">Hello World page</text>
+
+  <rect x="880" y="365" width="390" height="255" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+  <rect x="880" y="365" width="390" height="48" rx="18" fill="#eff6ff"/>
+  <rect x="880" y="394" width="390" height="19" fill="#eff6ff"/>
+  <text x="904" y="397" class="label" fill="#1d4ed8">WEB 2 / vm-m04-web2</text>
+  <text x="904" y="445" class="mono" font-weight="700">Private IP: 10.20.10.5</text>
+  <text x="904" y="480" class="body">NIC: nic-m04-web2</text>
+  <text x="904" y="515" class="body">Public IP: PIP 2</text>
+  <rect x="904" y="536" width="342" height="58" rx="10" fill="#ecfdf5"/>
+  <text x="1075" y="571" class="body green" text-anchor="middle" font-weight="700">Hello World page</text>
+
+  <rect x="60" y="650" width="620" height="250" rx="16" fill="#ffffff" stroke="#fecdd3" stroke-width="2"/>
+  <text x="84" y="692" class="heading red">1 - Private-IP rule</text>
+  <text x="84" y="730" class="body" font-weight="700">Allow-HTTP-Web1 / Priority 200</text>
+  <text x="84" y="768" class="mono">Destination: 10.20.10.4</text>
+  <text x="84" y="803" class="body">Source: YOUR-IP /32</text>
+  <text x="84" y="838" class="body">Service: HTTP</text>
+  <rect x="84" y="854" width="572" height="28" rx="8" fill="#fff1f2"/>
+  <text x="370" y="874" class="small red" text-anchor="middle" font-weight="700">WEB 1 allowed / WEB 2 blocked</text>
+
+  <rect x="720" y="650" width="620" height="250" rx="16" fill="#ffffff" stroke="#bbf7d0" stroke-width="2"/>
+  <text x="744" y="692" class="heading green">2 - ASG rule</text>
+  <text x="744" y="730" class="body" font-weight="700">Allow-HTTP-Web-ASG / Priority 200</text>
+  <text x="744" y="768" class="mono">Destination: asg-m04-web</text>
+  <text x="744" y="803" class="body">ASG members: nic-m04-web1, nic-m04-web2</text>
+  <text x="744" y="838" class="body">Source: YOUR-IP /32 / Service: HTTP</text>
+  <rect x="744" y="854" width="572" height="28" rx="8" fill="#f0fdf4"/>
+  <text x="1030" y="874" class="small green" text-anchor="middle" font-weight="700">WEB 1 allowed / WEB 2 allowed</text>
+
+  <path d="M 645 620 C 645 630, 645 638, 645 645" fill="none" stroke="#b91c1c" stroke-width="3" marker-end="url(#arrow-red)"/>
+  <path d="M 1075 620 C 1075 630, 1075 638, 1075 645" fill="none" stroke="#15803d" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+  <rect x="60" y="920" width="1280" height="38" rx="10" fill="#102a43"/>
+  <text x="84" y="944" class="white small" font-weight="700">Security boundary: the subnet NSG applies the rule to the NICs. Source must remain a narrow /32 or approved classroom egress range.</text>
+</svg>

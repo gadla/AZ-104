@@ -10,7 +10,7 @@
 3. **Prepare the session.** Set the folder, check the active subscription, and prepare the region, unique suffix, and VM password:
 
    ```powershell
-   Set-Location "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity"
+   Set-Location "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy"
    $ErrorActionPreference = "Stop"
    Get-AzContext | Select-Object Tenant, Subscription
    $location = "westeurope"
@@ -37,7 +37,7 @@
    $rg1 = "rg-m05-peering"
    New-AzResourceGroup -Name $rg1 -Location $location -Tag @{ DemoOwner = "AZ104-M05" }
    New-AzResourceGroupDeployment -ResourceGroupName $rg1 `
-       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\demos\01-vnet-peering.bicep" `
+       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy\demos\01-vnet-peering.bicep" `
        -adminPassword $password
    ```
 
@@ -70,7 +70,7 @@
    $rg2 = "rg-m05-routing-RT-NVA"
    New-AzResourceGroup -Name $rg2 -Location $location -Tag @{ DemoOwner = "AZ104-M05" }
    New-AzResourceGroupDeployment -ResourceGroupName $rg2 `
-       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\demos\02-nva-routing.bicep" `
+       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy\demos\02-nva-routing.bicep" `
        -adminPassword $password
    ```
 
@@ -138,7 +138,7 @@
    $rg3 = "rg-m05-service-$run"
    New-AzResourceGroup -Name $rg3 -Location $location -Tag @{ DemoOwner = "AZ104-M05" }
    $deployment3 = New-AzResourceGroupDeployment -ResourceGroupName $rg3 `
-       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\demos\03-service-endpoint.bicep"
+       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy\demos\03-service-endpoint.bicep"
    $deployment3.Outputs
    ```
 
@@ -164,7 +164,7 @@
    $rg4 = "rg-m05-private-$run"
    New-AzResourceGroup -Name $rg4 -Location $location -Tag @{ DemoOwner = "AZ104-M05" }
    $deployment4 = New-AzResourceGroupDeployment -ResourceGroupName $rg4 `
-       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\demos\04-private-endpoint.bicep"
+       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy\demos\04-private-endpoint.bicep"
    $deployment4.Outputs
    ```
 
@@ -195,7 +195,7 @@
    $createWatcher = $watchers.Count -eq 0
    New-AzResourceGroup -Name $rg5 -Location $location -Tag @{ DemoOwner = "AZ104-M05" }
    New-AzResourceGroupDeployment -ResourceGroupName $rg5 `
-       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\demos\05-network-watcher.bicep" `
+       -TemplateFile "C:\Repo\AZ-104\slides\Module 05 - Administer Intersite Connectivity\legacy\demos\05-network-watcher.bicep" `
        -adminPassword $password -createNetworkWatcher $createWatcher
    ```
 

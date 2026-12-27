@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="690" viewBox="0 0 1400 690" role="img" aria-labelledby="title desc">
+  <title id="title">Demo 3: Manual private endpoint and DNS</title>
+  <desc id="desc">First create a private endpoint and upload a text file using its IP with a hostname override. Then create a private DNS zone and read the file using the normal hostname.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#087d56"/>
+    </marker>
+    <marker id="blueArrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#1768aa"/>
+    </marker>
+  </defs>
+  <rect width="1400" height="690" fill="#fff"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="700" y="58" text-anchor="middle" font-size="35" font-weight="700" fill="#12396f">Demo 3: Private endpoint and DNS</text>
+    <rect x="20" y="82" width="665" height="535" rx="14" fill="#f7fbff" stroke="#1688d9" stroke-width="3"/>
+    <rect x="715" y="82" width="665" height="535" rx="14" fill="#f7fbff" stroke="#1688d9" stroke-width="3"/>
+    <path d="M35 83 H670 Q684 83 684 97 V143 H21 V97 Q21 83 35 83Z" fill="#0873c7"/>
+    <path d="M730 83 H1365 Q1379 83 1379 97 V143 H716 V97 Q716 83 730 83Z" fill="#0873c7"/>
+    <g fill="#fff" font-size="24" font-weight="700">
+      <text x="44" y="123">1. Create endpoint and upload a file</text>
+      <text x="739" y="123">2. Create private DNS and read the file</text>
+    </g>
+    <g fill="#12396f">
+      <rect x="50" y="175" width="605" height="205" rx="12" fill="#eaf4ff" stroke="#82bfea" stroke-width="2"/>
+      <text x="72" y="205" font-size="19" font-weight="700">VNet A: 10.50.0.0/16</text>
+      <rect x="75" y="235" width="185" height="88" rx="9" fill="#fff" stroke="#1688d9" stroke-width="2"/>
+      <text x="167" y="270" text-anchor="middle" font-size="19" font-weight="700">Windows VM A</text>
+      <text x="167" y="298" text-anchor="middle" font-size="17">10.50.1.4</text>
+      <rect x="397" y="235" width="225" height="88" rx="9" fill="#fff" stroke="#1688d9" stroke-width="2"/>
+      <text x="509" y="268" text-anchor="middle" font-size="19" font-weight="700">Private endpoint</text>
+      <text x="509" y="296" text-anchor="middle" font-size="17">pe-m05-blob</text>
+      <path d="M267 279 H386" stroke="#087d56" stroke-width="4" marker-end="url(#arrow)"/>
+      <text x="327" y="260" text-anchor="middle" font-size="15" fill="#087d56">IP override</text>
+      <text x="72" y="357" font-size="16">Endpoint private IP is dynamically assigned.</text>
+      <rect x="75" y="408" width="545" height="75" rx="9" fill="#effbf4" stroke="#3ca873" stroke-width="2"/>
+      <text x="96" y="439" font-size="19" font-weight="700" fill="#087d56">Create hello.txt via private IP: HTTP 201</text>
+      <text x="96" y="465" font-size="16">The file contains a UTC timestamp. HTTPS keeps the hostname.</text>
+      <text x="74" y="530" font-size="17" fill="#b3261e">No request is sent to the public Storage endpoint.</text>
+      <text x="74" y="559" font-size="16">Private DNS integration is disabled during endpoint creation.</text>
+    </g>
+    <g fill="#12396f">
+      <rect x="745" y="175" width="605" height="205" rx="12" fill="#eaf4ff" stroke="#82bfea" stroke-width="2"/>
+      <text x="767" y="205" font-size="19" font-weight="700">VNet A: 10.50.0.0/16</text>
+      <rect x="770" y="235" width="185" height="88" rx="9" fill="#fff" stroke="#1688d9" stroke-width="2"/>
+      <text x="862" y="270" text-anchor="middle" font-size="19" font-weight="700">Windows VM A</text>
+      <text x="862" y="298" text-anchor="middle" font-size="17">10.50.1.4</text>
+      <rect x="1092" y="235" width="225" height="88" rx="9" fill="#fff" stroke="#1688d9" stroke-width="2"/>
+      <text x="1204" y="268" text-anchor="middle" font-size="19" font-weight="700">Private endpoint</text>
+      <text x="1204" y="296" text-anchor="middle" font-size="17">pe-m05-blob</text>
+      <path d="M962 279 H1082" stroke="#087d56" stroke-width="4" marker-end="url(#arrow)"/>
+      <text x="1022" y="260" text-anchor="middle" font-size="15" fill="#087d56">Private IP</text>
+      <rect x="770" y="408" width="545" height="75" rx="9" fill="#fff" stroke="#1688d9" stroke-width="2"/>
+      <text x="790" y="439" font-size="18" font-weight="700">privatelink.blob.core.windows.net</text>
+      <text x="790" y="465" font-size="16">VNet link + A record: Storage account name to endpoint IP</text>
+      <path d="M862 403 V336" stroke="#1768aa" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#blueArrow)"/>
+      <text x="770" y="529" font-size="19" font-weight="700" fill="#087d56">Read hello.txt through private DNS: HTTP 200</text>
+      <text x="770" y="559" font-size="16">No hostname override is needed after DNS is configured.</text>
+    </g>
+    <text x="700" y="654" text-anchor="middle" font-size="18" font-weight="600" fill="#12396f">Public Storage access stays disabled. The VM uses its container-scoped identity.</text>
+  </g>
+</svg>

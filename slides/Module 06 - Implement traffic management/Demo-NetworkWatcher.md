@@ -88,7 +88,7 @@
 1. <span dir="ltr">**Connection Troubleshoot:** Re-run the test from `vmnm1` to `vmnm2` on TCP `22` → **Expected:** **Unreachable**.</span>
 2. <span dir="ltr">**Next Hop:** Re-run Next Hop to `VM2-IP` → **Expected:** Still `VirtualNetworkPeering` (proves routing is intact).</span>
 3. <span dir="ltr">**IP Flow Verify:** Re-run the outbound check to `VM2-IP` port `22` → **Expected:** **Access: Denied**, explicitly naming **`Demo-Deny-SSH-To-VM2`** in **`nsg-nm1`**.</span>
-4. <span dir="ltr">**Effective Security Rules:** Go to **Network diagnostic tools > Effective security rules**, select `vmnm1` / `nic-vmnm1`, and show how priority `200` (`Demo-Deny-SSH-To-VM2`) overrides the default `AllowVnetOutBound` rule at priority `65001`.</span>
+4. <span dir="ltr">**Effective Security Rules:** Go to **Network diagnostic tools > Effective security rules**, select `vmnm1` / `nic-vmnm1`, and show how priority `200` (`Demo-Deny-SSH-To-VM2`) overrides the default `AllowVnetOutBound` rule at priority `65000`.</span>
 
 ### <span dir="ltr">3.3 Repair</span>
 1. <span dir="ltr">Return to **`nsg-nm1` > Outbound security rules** and delete **`Demo-Deny-SSH-To-VM2`**.</span>
@@ -109,6 +109,6 @@
    * <span dir="ltr">**Protocol:** `TCP` | **Remote IP address:** `VM2-IP` | **Remote port:** `22`</span>
 4. <span dir="ltr">Click **OK** to start capturing.</span>
 5. <span dir="ltr">In another tab, run a fresh **Connection Troubleshoot** check (`vmnm1` → `vmnm2`, TCP `22`) to generate live packets.</span>
-6. <span dir="ltr">Return to **Packet capture** and click **Stop**. Explain that the resulting `.cap` file can be downloaded and inspected in Wireshark.</span>
+6. <span dir="ltr">Return to **Packet capture** and click **Stop**. The resulting `.cap` file is stored on the VM, not automatically downloaded to the portal. Inspect it using an authorized transfer method or an explicitly configured storage destination; do not open public SSH for the demo.</span>
 
 </div>

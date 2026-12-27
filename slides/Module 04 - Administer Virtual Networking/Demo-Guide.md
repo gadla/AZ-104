@@ -1,201 +1,157 @@
-<div dir="rtl" align="right">
+# Module 04 Demo Guide: Administer Virtual Networking
 
-# <bdi dir="ltr">Module 04</bdi> — מדריך הדגמות: <bdi dir="ltr">Virtual Networking</bdi>
+Presentation: [AZ-104T00A-ENU-PowerPoint_04.pptx](./AZ-104T00A-ENU-PowerPoint_04.pptx).
 
-מצגת: [<bdi dir="ltr">AZ-104T00A-ENU-PowerPoint_04.pptx</bdi>](./AZ-104T00A-ENU-PowerPoint_04.pptx), <bdi dir="ltr">43</bdi> שקופיות.
-המסלול הראשי מדגים את <bdi dir="ltr">VNet/IP</bdi> בשקופית <bdi dir="ltr">10</bdi>, <bdi dir="ltr">NSG</bdi> בשקופית <bdi dir="ltr">20</bdi> ו־<bdi dir="ltr">DNS</bdi> בשקופית <bdi dir="ltr">28.</bdi> ניתן לבצעו בלי <bdi dir="ltr">VM</bdi>; בדיקות מתוך מערכת הפעלה והצגת <bdi dir="ltr">Effective security rules</bdi> מסומנות כאופציונליות ומצריכות <bdi dir="ltr">VM</bdi> פעיל.
+This English-language guide is for instructors to demonstrate the activities and for participants to repeat them in a dedicated non-production tenant and subscription they control. The demos follow the deck's Virtual Networks, Network Security Groups, and Azure DNS demonstration sequence.
 
-## תוכנית ומשאבים
+## Before you begin
 
-| הדגמה | שקופיות | זמן | עלות ותלות |
-|---:|---:|---:|---:|
-| <bdi dir="ltr">1. VNet</bdi>, <bdi dir="ltr">Subnets</bdi> ו־<bdi dir="ltr">Public IP</bdi> | <span dir="ltr">6–10, 40–43</span> | <bdi dir="ltr">15</bdi>–<bdi dir="ltr">20</bdi> דקות | <bdi dir="ltr">VNet</bdi> ללא <bdi dir="ltr">Compute</bdi>; <bdi dir="ltr">Public IP</bdi> אופציונלי ובתשלום |
-| <bdi dir="ltr">2. NSG</bdi>, <bdi dir="ltr">ASG</bdi> ו־<bdi dir="ltr">NIC</bdi> | <span dir="ltr">14–20, 31</span> | <bdi dir="ltr">20</bdi> דקות | ללא <bdi dir="ltr">VM</bdi>; <bdi dir="ltr">Effective rules</bdi> אופציונלי |
-| <bdi dir="ltr">3. Public DNS zone</bdi> ורשומה | <span dir="ltr">24–26, 28, 34–38</span> | <bdi dir="ltr">15</bdi> דקות | <bdi dir="ltr">Zone</bdi> ושאילתות בתשלום נמוך |
-| <bdi dir="ltr">4. Private DNS zone</bdi> ו־<bdi dir="ltr">VNet link</bdi> | <span dir="ltr">27, 31–32, 39</span> | <bdi dir="ltr">15</bdi>–<bdi dir="ltr">25</bdi> דקות | <bdi dir="ltr">VM</bdi> לבדיקה אופציונלי, בתשלום |
+- Confirm the active tenant and subscription in **Azure portal > Settings > Directories + subscriptions**. Use only a tenant and subscription you are authorized to administer.
+- Use a dedicated, non-production subscription. Do not connect this demo VNet to production, on-premises networks, or other VNets.
+- The portal demos use `rg-az104-m04-demo`. The Bicep deployment for Demo 2 creates the separate resource group `rg-az104-m04-nsg-asg-demo`. If either group or a named resource already exists, stop and inspect it. Do not deploy into or delete resources you did not create.
+- The lab architecture on slide 32 uses `az104-rg4`. This guide uses a separate resource group so its demo resources remain isolated and can be safely cleaned up.
+- The example VNet address space is `10.20.0.0/16`, with `10.20.10.0/24` and `10.20.20.0/24` subnets. Check for overlap with your organization and any networks you may connect to before creating them. If these ranges overlap, stop and obtain an approved replacement range before continuing.
+- Demo 2 deploys two VMs and two Standard Public IP addresses. These resources and their disks incur charges while they exist. The VMs have no SSH or RDP inbound rule. Delete the Bicep resource group after the DNS demo.
+- You need permission to create a subscription-scoped deployment and resource group, deploy network and VM resources, use **Run command** on the demo VMs, and create DNS resources and VNet links. Do not grant yourself additional access.
+- Do not change external DNS records, domain registrar settings, Entra custom domains, or organization DNS settings. Delete only the resources created for this demo.
 
-1. ב־[<bdi dir="ltr">Azure portal</bdi>](https://portal.azure.com) > **<bdi dir="ltr">Settings > Directories + subscriptions</bdi>** ודאו <bdi dir="ltr">Tenant</bdi> ומינוי מעבדה. בדקו <bdi dir="ltr">Subscription</bdi> גם בכל אשף. אין לחבר <bdi dir="ltr">VNet</bdi> ל־<bdi dir="ltr">Production</bdi> או <bdi dir="ltr">On-premises.</bdi>
-2. נדרשת <bdi dir="ltr">Contributor</bdi> ב־<bdi dir="ltr">RG</bdi> ייעודי, <bdi dir="ltr">Network Contributor</bdi> לניהול רשת אם הופרד, ו־<bdi dir="ltr">DNS Zone Contributor / Private DNS Zone Contributor</bdi> עם הרשאות <bdi dir="ltr">Link</bdi> לרשת אם הופרדו התפקידים. אין להעניק הרשאות מינוי חדשות בכיתה.
-3. צרו <bdi dir="ltr">RG</bdi> חדש <bdi dir="ltr">`rg-az104-m04-demo`</bdi> באזור **<bdi dir="ltr">West Europe</bdi>**, <bdi dir="ltr">Tag</bdi> <bdi dir="ltr">`DemoOwner=AZ104-M04`</bdi>. אם קיים, בחרו סיומת חדשה ויישמו אותה על כל השמות. אין להשתמש ב־<bdi dir="ltr">`az104-rg4`</bdi> משותף של <bdi dir="ltr">Lab.</bdi>
-4. תכנון הכתובות: <bdi dir="ltr">`vnet-m04-demo = 10.20.0.0/16`</bdi>, <bdi dir="ltr">`snet-shared = 10.20.10.0/24`</bdi>, <bdi dir="ltr">`snet-db = 10.20.20.0/24`</bdi>. בדקו עם מנהל המעבדה שאין חפיפה לרשתות שמחברים אליהן. כרגע אין <bdi dir="ltr">Peering.</bdi>
-5. בכל אשף <bdi dir="ltr">Network</bdi> השאירו <bdi dir="ltr">Bastion</bdi>, <bdi dir="ltr">Azure Firewall</bdi>, <bdi dir="ltr">DDoS paid plan</bdi>, <bdi dir="ltr">NAT Gateway</bdi> ו־<bdi dir="ltr">Private Resolver</bdi> כבויים. אלה אינם נדרשים למסלול הראשי.
-6. <bdi dir="ltr">DNS hosting</bdi> ו־<bdi dir="ltr">Entra custom domain</bdi> הם שירותים שונים. שקופיות <bdi dir="ltr">25/38</bdi> מערבות מושגי <bdi dir="ltr">Domain verification</bdi> של <bdi dir="ltr">Entra:</bdi> יצירת <bdi dir="ltr">Zone</bdi> אינה מאמתת <bdi dir="ltr">Tenant domain</bdi> ואינה רוכשת <bdi dir="ltr">Domain.</bdi> כאן אין שינוי <bdi dir="ltr">Registrar</bdi> או <bdi dir="ltr">DNS</bdi> של ארגון.
+## Demo 1: Virtual networks, subnets, and public IP addresses
 
-## הדגמה <bdi dir="ltr">1</bdi> — <bdi dir="ltr">VNet</bdi>, שתי <bdi dir="ltr">Subnets</bdi> וכתובות
+**Slides:** 10
 
-**מטרה:** לראות <bdi dir="ltr">CIDR</bdi>, הפרדת <bdi dir="ltr">Subnets</bdi> ו־<bdi dir="ltr">Allocation</bdi> בלי ליצור <bdi dir="ltr">VM.</bdi>
+**Goal:** Create a VNet and two non-overlapping subnets, then review how a Public IP address differs from a private IP address.
 
-**דרישות:** <bdi dir="ltr">RG</bdi> חדש והרשאות <bdi dir="ltr">Network</bdi>; <bdi dir="ltr">Public IP</bdi> רק אם המרצה אישר עלות קצרה. משאבים: <bdi dir="ltr">`vnet-m04-demo`</bdi>, ואופציונלית <bdi dir="ltr">`pip-m04-demo`</bdi>.
+**Resources:** `rg-az104-m04-demo`, `vnet-m04-demo`, `snet-shared`, `snet-db`, and optionally `pip-m04-demo`.
 
-### צעדים
+1. In **Resource groups > Create**, create `rg-az104-m04-demo` in **West Europe**. If the fixed name already exists, stop and inspect it instead of choosing a suffix or deleting it.
+2. In **Virtual networks > Create**, select the lab subscription and resource group, set the name to `vnet-m04-demo`, and select **West Europe**.
+3. In **IP addresses**, set the address space to `10.20.0.0/16`. Remove or edit any default subnet that overlaps the plan, then create:
+   - `snet-shared`: starting address `10.20.10.0`, size `/24`
+   - `snet-db`: starting address `10.20.20.0`, size `/24`
+4. Do not add a route table, service endpoint, delegation, NAT Gateway, Azure Firewall, or Bastion for this demo. Leave DNS servers at **Default (Azure-provided)**.
+5. Select **Review + create > Create**. Open the VNet and verify the address space and both subnet ranges. A `/24` contains 256 addresses; Azure reserves five, leaving 251 assignable addresses.
+6. Optional, if the cost is approved: create a Public IP address named `pip-m04-demo` in the same resource group and region. Select **IPv4**, **Standard**, and **Static**. Leave it unassociated. If the portal requires an availability-zone choice and **No zone** is available, select it. Otherwise use a supported default or skip this optional step.
+7. Open the Public IP resource, if created, and confirm an address is assigned and **Associated to** is empty. Do not attach it to a NIC or configure a DNS name label.
 
-1. **<bdi dir="ltr">Resource groups > Create</bdi>**: צרו <bdi dir="ltr">RG</bdi> לפי ההכנות.
-2. **<bdi dir="ltr">Virtual networks > Create</bdi>**: <bdi dir="ltr">Subscription</bdi> מאושר, <bdi dir="ltr">RG</bdi> הדמו, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`vnet-m04-demo`</bdi>, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**.
-3. ב־**<bdi dir="ltr">IP addresses</bdi>** קבעו <bdi dir="ltr">Address space</bdi> <bdi dir="ltr">`10.20.0.0/16`</bdi>. הסירו <bdi dir="ltr">Subnet</bdi> ברירת מחדל אם היא חופפת; צרו:
-   - <span dir="ltr">`snet-shared`, Starting address `10.20.10.0`, Size `/24`.</span>
-   - <span dir="ltr">`snet-db`, Starting address `10.20.20.0`, Size `/24`.</span>
-4. אין <bdi dir="ltr">Service endpoints</bdi>, <bdi dir="ltr">Delegation</bdi> או <bdi dir="ltr">Route table</bdi> בשלב זה. אם מוצגת האפשרות **<bdi dir="ltr">Private subnet / Default outbound access</bdi>**, השאירו <bdi dir="ltr">Private subnet</bdi> במסלול ללא <bdi dir="ltr">VM</bdi>; לא מניחים שקיימת יציאת <bdi dir="ltr">Internet</bdi> אוטומטית.
-5. **<bdi dir="ltr">Review + create > Create</bdi>**. ב־**<bdi dir="ltr">VNet > Address space</bdi>** וב־**<bdi dir="ltr">Subnets</bdi>** בדקו את שני הטווחים.
-6. חשבו יחד: ב־<bdi dir="ltr">`/24`</bdi> יש <bdi dir="ltr">256</bdi> כתובות, <bdi dir="ltr">Azure</bdi> שומרת את ארבע הראשונות והאחרונה, ולכן <bdi dir="ltr">251</bdi> זמינות. ב־<bdi dir="ltr">`snet-shared`</bdi> הכתובות <bdi dir="ltr">`10.20.10.0`</bdi> עד <bdi dir="ltr">`.3`</bdi> ו־<bdi dir="ltr">`.255`</bdi> שמורות; <bdi dir="ltr">`.4`</bdi> היא הראשונה שניתן להקצות.
-7. אפשר לפתוח **+ <bdi dir="ltr">Subnet</bdi>** ולנסות להזין <bdi dir="ltr">`10.20.10.0/25`</bdi> כדי לראות הודעת חפיפה, אך **<bdi dir="ltr">Cancel</bdi>** בלי <bdi dir="ltr">Save.</bdi> אין לשנות את <bdi dir="ltr">Subnet</bdi> הקיימת.
-8. אופציונלי: חפשו **<bdi dir="ltr">Public IP addresses > Create</bdi>**. <bdi dir="ltr">RG</bdi> הדמו, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`pip-m04-demo`</bdi>, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**, <bdi dir="ltr">IP version</bdi> **<bdi dir="ltr">IPv4</bdi>**, <bdi dir="ltr">SKU</bdi> **<bdi dir="ltr">Standard</bdi>**, <bdi dir="ltr">Allocation</bdi> **<bdi dir="ltr">Static</bdi>**, <bdi dir="ltr">Tier</bdi> **<bdi dir="ltr">Regional</bdi>**. אם יש בחירת <bdi dir="ltr">Availability zone</bdi>, בחרו **<bdi dir="ltr">No zone</bdi>** כאשר זמין; אחרת אפשר להשאיר ברירת מחדל נתמכת.
-9. ב־<bdi dir="ltr">Public IP ></bdi> **<bdi dir="ltr">Overview</bdi>** ודאו שהוקצתה כתובת ו־**<bdi dir="ltr">Associated to</bdi>** ריק. אין לחבר ל־<bdi dir="ltr">NIC</bdi>, ליצור <bdi dir="ltr">Prefix</bdi> או להגדיר <bdi dir="ltr">DNS name label.</bdi>
+**Verify:** The VNet contains the two planned, non-overlapping subnets. The optional Public IP is a separate resource, not an address assigned directly to the VNet.
 
-**תוצאה ואימות:** שתי <bdi dir="ltr">Subnets</bdi> לא חופפות בתוך <bdi dir="ltr">Address space</bdi> אחד. <bdi dir="ltr">Public IP</bdi>, אם נוצר, הוא <bdi dir="ltr">Resource</bdi> נפרד ולא כתובת פרטית של <bdi dir="ltr">VNet.</bdi>
+**Cleanup:** Delete `pip-m04-demo` after this demo if you created it. Keep the resource group and VNet for the next demos.
 
-**נקודת הוראה:** <bdi dir="ltr">Subnet</bdi> אינה נהפכת ל־“<bdi dir="ltr">Public</bdi>” רק בגלל השם שלה. <bdi dir="ltr">IP</bdi> פרטי מנוהל ב־<bdi dir="ltr">Azure NIC</bdi>, לא דרך הגדרה ידנית בתוך <bdi dir="ltr">Guest OS.</bdi> דוגמאות <bdi dir="ltr">Dynamic/Basic</bdi> בשקפים ישנים אינן בחירת ה־<bdi dir="ltr">SKU</bdi> להדגמה; משתמשים ב־<bdi dir="ltr">Standard Static.</bdi>
+## Demo 2: Network Security Groups and Application Security Groups
 
-**תקלות נפוצות:** חפיפה — הסירו רק <bdi dir="ltr">Subnet</bdi> לא־שמורה שבאשף או תקנו טווח דמו. <bdi dir="ltr">SKU/Region</bdi> לא זמין — ותרו על <bdi dir="ltr">Public IP</bdi>; אין חובה ליצור אותו. <bdi dir="ltr">DNS label</bdi> תפוס — לא נדרש <bdi dir="ltr">label.</bdi>
+**Slides:** 20
 
-**ניקוי:** מחקו מיד רק <bdi dir="ltr">`pip-m04-demo`</bdi> אם נוצר, כי הוא מחויב גם כשהוא לא משויך. השאירו <bdi dir="ltr">RG</bdi> ו־<bdi dir="ltr">VNet</bdi> להמשך; אין למחוק <bdi dir="ltr">VNet</bdi> של מעבדה אחרת.
+**Goal:** Start with HTTP blocked, allow it to one VM by private IP, then replace that rule with an ASG rule that allows it to both VMs.
 
-## הדגמה <bdi dir="ltr">2</bdi> — <bdi dir="ltr">NSG</bdi> ו־<bdi dir="ltr">ASG</bdi> בלי להבטיח בדיקת תעבורה
+**Resources:** The Bicep deployment creates `rg-az104-m04-nsg-asg-demo`, `vnet-m04-nsg-asg-demo`, `snet-web`, `nsg-m04-web`, two Ubuntu VMs, and one Public IP for each VM. It deliberately does not create an ASG or custom NSG rules so those can be demonstrated in the portal.
 
-**מטרה:** להמחיש עדיפות כללים, <bdi dir="ltr">Default rules</bdi> והפרדה בין <bdi dir="ltr">ASG</bdi> לבין <bdi dir="ltr">NSG.</bdi>
+![Module 04 Demo 2: NSG and ASG traffic flow](./demo2-nsg-asg.svg)
 
-**דרישות:** הדגמה <bdi dir="ltr">1</bdi>; <bdi dir="ltr">Network Contributor</bdi> ב־<bdi dir="ltr">RG.</bdi> משאבים: <bdi dir="ltr">`nsg-m04-shared`</bdi>, <bdi dir="ltr">`asg-m04-web`</bdi>, <bdi dir="ltr">`nic-m04-web`</bdi>. אין <bdi dir="ltr">VM</bdi> במסלול הראשי.
-
-### צעדים
-
-1. **<bdi dir="ltr">Network security groups > Create</bdi>**: אותו <bdi dir="ltr">RG</bdi> ואזור, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`nsg-m04-shared`</bdi>.
-2. ב־**<bdi dir="ltr">Inbound security rules</bdi>** הציגו <bdi dir="ltr">Default rules:</bdi> <bdi dir="ltr">`AllowVnetInBound`</bdi>, <bdi dir="ltr">`AllowAzureLoadBalancerInBound`</bdi>, <bdi dir="ltr">`DenyAllInBound`</bdi>. מספר נמוך יותר הוא עדיפות גבוהה יותר; <bdi dir="ltr">Default rules</bdi> אינם ניתנים למחיקה.
-3. ב־**<bdi dir="ltr">Outbound security rules</bdi>** הציגו כללי ברירת מחדל. <bdi dir="ltr">Allow</bdi> ב־<bdi dir="ltr">NSG</bdi> אינו יוצר מסלול, <bdi dir="ltr">NAT</bdi> או שירות שמאזין.
-4. **<bdi dir="ltr">Application security groups > Create</bdi>**: <bdi dir="ltr">`asg-m04-web`</bdi>, אותו <bdi dir="ltr">RG</bdi> ואזור.
-5. **<bdi dir="ltr">Network interfaces > Create</bdi>**: <bdi dir="ltr">`nic-m04-web`</bdi>, <bdi dir="ltr">RG</bdi> הדמו, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**, <bdi dir="ltr">VNet</bdi> <bdi dir="ltr">`vnet-m04-demo`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-shared`</bdi>, <bdi dir="ltr">IP version IPv4</bdi>, <bdi dir="ltr">Allocation</bdi> **<bdi dir="ltr">Static</bdi>**, <bdi dir="ltr">Private IP</bdi> <bdi dir="ltr">`10.20.10.4`</bdi>, <bdi dir="ltr">Public IP</bdi> **<bdi dir="ltr">None</bdi>**, <bdi dir="ltr">NSG</bdi> **<bdi dir="ltr">None</bdi>** אם הבחירה מוצעת. לא נדרש <bdi dir="ltr">Accelerated networking.</bdi>
-6. פתחו **<bdi dir="ltr">NIC > Application security groups > Configure</bdi>**, בחרו <bdi dir="ltr">`asg-m04-web`</bdi> ושמרו. אם הפורטל אינו מציג בחירה ל־<bdi dir="ltr">NIC</bdi> לא־מחובר, השאירו את הכלל כתרגיל תצורה ללא חברות; לחלופין בצעו את הרחבת <bdi dir="ltr">VM</bdi> בהדגמה <bdi dir="ltr">4</bdi> והוסיפו את <bdi dir="ltr">NIC</bdi> שלו ל־<bdi dir="ltr">ASG.</bdi> אין לטעון שבוצעה בדיקת תעבורה.
-7. ב־**<bdi dir="ltr">nsg-m04-shared > Inbound security rules > Add</bdi>** הגדירו:
-   - <span dir="ltr">Source **IP Addresses**, Source IP `10.20.20.0/24`, Source port `*`.</span>
-   - <span dir="ltr">Destination **Application security group**, Group `asg-m04-web`.</span>
-   - <span dir="ltr">Service **Custom**, Destination port `80`, Protocol **TCP**, Action **Allow**.</span>
-   - <span dir="ltr">Priority `200`, Name `Allow-DBSubnet-To-Web-HTTP`.</span>
-8. הוסיפו כלל נוסף: <bdi dir="ltr">Source</bdi> **<bdi dir="ltr">Service Tag</bdi> = <bdi dir="ltr">VirtualNetwork</bdi>**, <bdi dir="ltr">Destination</bdi> **<bdi dir="ltr">Any</bdi>**, <bdi dir="ltr">Source/Destination port</bdi> <bdi dir="ltr">`*`</bdi>, <bdi dir="ltr">Protocol</bdi> **<bdi dir="ltr">Any</bdi>**, <bdi dir="ltr">Action</bdi> **<bdi dir="ltr">Deny</bdi>**, <bdi dir="ltr">Priority</bdi> <bdi dir="ltr">`300`</bdi>, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`Deny-Other-VNet-Inbound`</bdi>.
-9. **<bdi dir="ltr">NSG > Subnets > Associate</bdi>**: <bdi dir="ltr">VNet</bdi> <bdi dir="ltr">`vnet-m04-demo`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-shared`</bdi>. אל תשייכו ל־<bdi dir="ltr">`snet-db`</bdi>, ואל תוסיפו <bdi dir="ltr">NSG</bdi> נוסף ל־<bdi dir="ltr">NIC.</bdi>
-10. הציגו את ההיגיון: <bdi dir="ltr">TCP/80</bdi> מ־<bdi dir="ltr">`snet-db`</bdi> לחבר <bdi dir="ltr">ASG</bdi> מתאים לכלל <bdi dir="ltr">200</bdi>; תעבורת <bdi dir="ltr">VNet</bdi> אחרת תיחסם ב־<bdi dir="ltr">300</bdi> לפני <bdi dir="ltr">AllowVnetInBound</bdi> של ברירת המחדל.
-
-**תוצאה ואימות:** ב־<bdi dir="ltr">NSG</bdi> מופיעים שני הכללים וה־<bdi dir="ltr">Subnet association</bdi>; ב־<bdi dir="ltr">NIC</bdi> מופיעה חברות <bdi dir="ltr">ASG</bdi> אם הממשק מאפשר. זו הוכחת תצורה, **לא** הוכחה ש־<bdi dir="ltr">HTTP</bdi> מגיב: אין <bdi dir="ltr">Web server</bdi> או <bdi dir="ltr">VM</bdi> במסלול הראשי.
-
-**הרחבה אופציונלית — <bdi dir="ltr">Effective security rules:</bdi>** לאחר יצירת <bdi dir="ltr">VM</bdi> המעבדה המתוארת בהדגמה <bdi dir="ltr">4</bdi>, ודאו **<bdi dir="ltr">Running</bdi>**, הוסיפו את ה־<bdi dir="ltr">NIC</bdi> שלו ל־<bdi dir="ltr">ASG</bdi> ובדקו **<bdi dir="ltr">NIC > Effective security rules</bdi>**. <bdi dir="ltr">NSG</bdi> של <bdi dir="ltr">Subnet</bdi> ושל <bdi dir="ltr">NIC</bdi>, אם שניהם קיימים, נבדקים בנפרד; תעבורה חייבת להיות מותרת בשניהם. אין צורך ליצור <bdi dir="ltr">NSG</bdi> שני רק כדי לראות את המסך.
-
-**נקודת הוראה:** <bdi dir="ltr">ASG</bdi> מקבצת <bdi dir="ltr">NIC IP configurations</bdi>; היא אינה <bdi dir="ltr">Firewall</bdi> בפני עצמה. <bdi dir="ltr">Source</bdi> ו־<bdi dir="ltr">Destination ASGs</bdi> באותו כלל חייבים לעמוד במגבלות <bdi dir="ltr">VNet</bdi> של <bdi dir="ltr">ASG. Service tag</bdi> מנוהל על ידי <bdi dir="ltr">Microsoft</bdi> ואינו זהה לקבוצה שיצרתם.
-
-**תקלות נפוצות:** <bdi dir="ltr">Effective rules</bdi> ריק ל־<bdi dir="ltr">NIC</bdi> עצמאי — נדרש <bdi dir="ltr">NIC</bdi> מחובר ל־<bdi dir="ltr">VM</bdi> פעיל. בחירת <bdi dir="ltr">ASG</bdi> לא זמינה — בדקו אזור/<bdi dir="ltr">VNet</bdi> ו־<bdi dir="ltr">NIC. HTTP</bdi> נכשל — צפוי בלי שרת; אין לפתוח <bdi dir="ltr">Internet/SSH</bdi> כדי “לתקן”.
-
-**ניקוי:** אם אין הרחבת <bdi dir="ltr">VM</bdi>, אפשר להשאיר את <bdi dir="ltr">NSG</bdi> עד סיום המודול. לניקוי נפרד: **<bdi dir="ltr">NSG > Subnets</bdi>** הסירו את השיוך מה־<bdi dir="ltr">Subnet</bdi>, הסירו חברות <bdi dir="ltr">ASG</bdi> מה־<bdi dir="ltr">NIC</bdi> ואז מחקו רק <bdi dir="ltr">NIC</bdi>, <bdi dir="ltr">ASG</bdi> ו־<bdi dir="ltr">NSG</bdi> של הדמו. אל תמחקו <bdi dir="ltr">NIC</bdi> של <bdi dir="ltr">VM</bdi> לפני מחיקת <bdi dir="ltr">VM</bdi> הדמו.
-
-## הדגמה <bdi dir="ltr">3</bdi> — <bdi dir="ltr">Public DNS zone</bdi> ללא רכישת <bdi dir="ltr">Domain</bdi>
-
-**מטרה:** ליצור <bdi dir="ltr">Record set</bdi> ולבדוק אותו מול ה־<bdi dir="ltr">Authoritative name server</bdi> בלי <bdi dir="ltr">Delegation.</bdi>
-
-**דרישות:** <bdi dir="ltr">DNS Zone Contributor</bdi> ב־<bdi dir="ltr">RG</bdi>; <bdi dir="ltr">PowerShell</bdi> מקומי עם <bdi dir="ltr">`nslookup`</bdi>, או <bdi dir="ltr">Cloud Shell</bdi> עם אותו כלי. <bdi dir="ltr">Zone</bdi> ושאילתות עשויות להיות מחויבות. אין צורך להיות בעלים של <bdi dir="ltr">Domain</bdi> כדי ליצור <bdi dir="ltr">Zone</bdi>, אך <bdi dir="ltr">Delegation</bdi> אמיתי דורש בעלות.
-
-### צעדים
-
-1. **<bdi dir="ltr">DNS zones > Create</bdi>**: <bdi dir="ltr">RG</bdi> <bdi dir="ltr">`rg-az104-m04-demo`</bdi>, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`m04-demo.example.com`</bdi>, ללא <bdi dir="ltr">Parent zone linking.</bdi> <bdi dir="ltr">`example.com`</bdi> הוא <bdi dir="ltr">Domain</bdi> שמור לדוגמאות; **אין** לבצע <bdi dir="ltr">Delegation</bdi> שלו.
-2. פתחו **<bdi dir="ltr">Overview</bdi>** ורשמו זמנית <bdi dir="ltr">Name server</bdi> אחד מתוך ארבעת שרתי ה־<bdi dir="ltr">NS</bdi> שהוקצו **ל־<bdi dir="ltr">Zone</bdi> הזה**. אין לנחש מספר שרת או להשתמש בשרת של <bdi dir="ltr">Zone</bdi> אחר.
-3. **<bdi dir="ltr">Recordsets > + Add / + Record set</bdi>**: <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`www`</bdi>, <bdi dir="ltr">Type</bdi> **<bdi dir="ltr">A</bdi>**, <bdi dir="ltr">TTL</bdi> <bdi dir="ltr">`60`</bdi> <bdi dir="ltr">Seconds</bdi>, <bdi dir="ltr">IP address</bdi> <bdi dir="ltr">`192.0.2.10`</bdi> > **<bdi dir="ltr">Save</bdi>**. זו כתובת <bdi dir="ltr">TEST-NET</bdi> לתיעוד, לא אתר נגיש.
-4. הוסיפו <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`alias`</bdi>, <bdi dir="ltr">Type</bdi> **<bdi dir="ltr">CNAME</bdi>**, <bdi dir="ltr">TTL</bdi> <bdi dir="ltr">`60`</bdi>, <bdi dir="ltr">Alias</bdi> <bdi dir="ltr">`www.m04-demo.example.com`</bdi> > **<bdi dir="ltr">Save</bdi>**. אם הממשק דורש <bdi dir="ltr">FQDN</bdi> עם נקודה בסוף, השתמשו <bdi dir="ltr">`www.m04-demo.example.com.`</bdi>.
-5. במסוף מקומי החליפו רק את שרת ה־<bdi dir="ltr">NS</bdi> בשרת שהועתק מה־<bdi dir="ltr">Zone:</bdi>
-
-   <div dir="ltr" align="right">
+1. From the Module 04 directory, run the single deployment command in **PowerShell 7.3 or later** (`pwsh`). The script does not run in Windows PowerShell 5.1:
 
    ```powershell
-   nslookup -type=A www.m04-demo.example.com <AZURE-NS-FROM-THIS-ZONE>
-   nslookup -type=CNAME alias.m04-demo.example.com <AZURE-NS-FROM-THIS-ZONE>
+   .\Deploy-NSG-ASG-Demo.ps1
    ```
 
-   </div>
+   The script uses the active Azure CLI subscription context, signs in if no context is available, creates a temporary Ed25519 key pair without prompting, previews the deployment, and proceeds automatically if the preview succeeds. It stops if the resource group already exists or a deployment check fails. The temporary key pair is deleted when the script exits; no passphrase or private key is saved in the repository. If you have multiple subscriptions, set the intended one as the active Azure CLI context before running the script. If `Standard_B1s` is unavailable or your subscription lacks quota, the script's VM size can be changed to another small approved size in `main.bicep`.
 
+2. Open `nsg-m04-web` and inspect **Inbound security rules**. The NSG has no custom allow rules. Review the default `DenyAllInBound` rule.
+3. Open **Outbound security rules** and review the defaults. Do not add outbound rules for this demo.
+4. Open both VM pages and note their public IPs. Browse to `http://<web1-public-ip>` and `http://<web2-public-ip>`. Both requests should be blocked. Do not add SSH or RDP access.
+5. In `nsg-m04-web` **Inbound security rules > Add**, create an Allow rule for only the first VM:
+   - Source: **My IP address**. The portal fills in the public IP address that you use to access it. Confirm that it is an IPv4 address; a single address is equivalent to `/32`.
+   - Source port: `*`
+   - Destination: **IP Addresses**, `10.20.10.4`
+   - Service: **HTTP**
+   - Action: **Allow**
+   - Priority: `200`
+   - Name: `Allow-HTTP-Web1`
 
-6. חזרו על שאילתת <bdi dir="ltr">A</bdi> בלי שרת מפורש:
+   If the pages in the next step do not load, your browser might use a different outbound address than the portal, for example through a proxy or VPN. Run `curl.exe -4 https://ifconfig.me` on your computer, then set the rule source to **IP Addresses** with that address and `/32`.
+6. Browse to both Public IP addresses again. `vm-m04-web1` should display its Hello World page and `vm-m04-web2` should remain blocked. Inbound NSG rules are evaluated after Azure translates the destination Public IP to the VM's private IP, so the first rule uses `10.20.10.4`, not the Public IP.
+7. In **Application security groups > Create**, create `asg-m04-web` in `rg-az104-m04-nsg-asg-demo`, in the same subscription and **West Europe** region as the VMs.
+8. Open `asg-m04-web` and, on its **Overview** page, select **Add** in the network interfaces section.
+9. Add `nic-m04-web1` and `nic-m04-web2`, then verify that both appear in the ASG's network interfaces list with private IP addresses `10.20.10.4` and `10.20.10.5`. Both NICs must be in `vnet-m04-nsg-asg-demo`.
+10. Delete `Allow-HTTP-Web1`. Add a replacement Allow rule:
+    - Source: the same source that worked for `Allow-HTTP-Web1` (**My IP address**, or your `/32` under **IP Addresses**)
+    - Source port: `*`
+    - Destination: **Application security group**, `asg-m04-web`
+    - Service: **HTTP**
+    - Action: **Allow**
+    - Priority: `200`
+    - Name: `Allow-HTTP-Web-ASG`
+11. Browse to both Public IP addresses. Both Hello World pages should load, and each page identifies its VM. Review the effective security rules for both NICs to see the subnet NSG rule applied to each ASG member.
 
-   <div dir="ltr" align="right">
+The rule wizard also offers service tags such as **Internet**. Explain that a service tag represents a maintained set of IP prefixes, but keep the rule source restricted to your own IPv4 `/32` or the approved classroom egress range.
+
+**Verify:** Initially both endpoints are blocked. The private-IP rule allows only `vm-m04-web1`. After replacing it with the ASG rule, both endpoints are allowed. The ASG groups the two NICs; the NSG rule controls their traffic.
+
+**Safety and cleanup:** The rule source must be your current public IPv4 address or a narrow, approved classroom egress range. Do not use `Any` or `Internet` as the source, and never allow inbound SSH or RDP. Public IP addresses make the endpoints Internet-routable, so keep the HTTP rule narrow and delete `rg-az104-m04-nsg-asg-demo` after the DNS demo. The Bicep deployment uses two files: `main.bicep` creates the resource group and deploys `resources.bicep` into it.
+
+## Demo 3: Public and private Azure DNS zones
+
+**Slides:** 28
+
+**Goal:** Create and test public DNS records, then demonstrate automatic VM registration in a private DNS zone.
+
+**Resources:** Public zone `m04-demo.example.com`, private zone `m04-demo.internal`, VNet link `link-m04-demo`.
+
+1. In **DNS zones > Create**, create the Public DNS zone `m04-demo.example.com` in the demo resource group. `example.com` is reserved for documentation examples. Do not delegate it or change external DNS.
+2. In the public zone, add an A record set:
+   - Name: `www`
+   - TTL: `60` seconds
+   - IP address: `192.0.2.10`
+
+   `192.0.2.10` is a documentation-only address, not a real website.
+3. Add a CNAME record set:
+   - Name: `alias`
+   - TTL: `60` seconds
+   - Alias: `www.m04-demo.example.com`
+
+   If the portal requires a trailing dot, enter `www.m04-demo.example.com.`
+4. On the public zone's **Overview** page, review the four assigned name servers and copy one. On your computer, open PowerShell and query it directly:
 
    ```powershell
-   nslookup www.m04-demo.example.com
+   $nameServer = Read-Host "Paste one name server shown on the public zone Overview page"
+   nslookup -type=A www.m04-demo.example.com $nameServer
+   nslookup -type=CNAME alias.m04-demo.example.com $nameServer
    ```
 
-   </div>
+   The first query should return `192.0.2.10`; the second should point to `www.m04-demo.example.com`. If the local network blocks direct DNS queries, verify the records in the portal instead.
+
+   **Why does this work without owning the domain?** Azure DNS lets you create a zone and stores its records on the assigned public name servers. The commands ask one of those servers directly, so they can be run from your computer. Other people can create separate zones with the same name and different assigned name servers. This does not give them ownership of the domain. Normal DNS resolvers follow the public DNS hierarchy and are not expected to find this zone because the owner of `example.com` has not delegated it to your Azure name servers. Do not change any registrar or parent-zone settings for this demo.
+5. In **Private DNS zones > Create**, create the private zone `m04-demo.internal` in `rg-az104-m04-demo`. Do not add any records manually.
+6. In the private zone, open **Virtual network links > Add**. Set the link name to `link-m04-demo`, select the subscription and `vnet-m04-nsg-asg-demo` from `rg-az104-m04-nsg-asg-demo`, and enable **Enable auto registration**. Save and verify that the link status is complete. A VNet can have auto-registration enabled for only one private DNS zone.
+7. Return to the private zone's **Overview** or **Recordsets** page and refresh it. Azure automatically creates A records for the VMs' primary network interfaces:
+   - `vm-m04-web1`: `10.20.10.4`
+   - `vm-m04-web2`: `10.20.10.5`
+
+   If the records are not visible yet, wait and refresh. Confirm that both VMs and the VNet link exist and that auto-registration is enabled.
+8. Test name resolution from inside the VNet. Open `vm-m04-web1`, select **Operations > Run command > RunShellScript**, enter the following command, and select **Run**:
+
+   ```bash
+   nslookup vm-m04-web2.m04-demo.internal
+   ```
+
+   The output should return `10.20.10.5`. The listed server, `127.0.0.53`, is Ubuntu's local resolver, which forwards the query to Azure DNS. **Run command** works through the Azure VM agent, so it needs no SSH access or inbound NSG rule.
+9. Run `nslookup vm-m04-web2.m04-demo.internal` on your own computer. It should fail because the private zone resolves only from linked virtual networks.
 
 
-   <bdi dir="ltr">Resolver</bdi> רגיל אינו אמור למצוא את רשומת הדמו כי לא בוצעה <bdi dir="ltr">Delegation.</bdi> אין צורך שהשאילתה הזו תיכשל דווקא ב־<bdi dir="ltr">NXDOMAIN</bdi> כדי להוכיח את הדמו; הוכחת הרשומה היא תשובת ה־<bdi dir="ltr">NS</bdi> הספציפי.
+**Important:** Creating a DNS zone does not register a domain or verify ownership of an Entra custom domain. A real public domain must be owned and delegated at its registrar to use Azure DNS publicly. Do not make those changes for this demo.
 
-**תוצאה ואימות:** מהשרת <bdi dir="ltr">Authoritative</bdi> מצופה <bdi dir="ltr">A</bdi> עם <bdi dir="ltr">`192.0.2.10`</bdi> ו־<bdi dir="ltr">CNAME</bdi> שמצביע ל־<bdi dir="ltr">www.</bdi> אין לגלוש לכתובת או לטעון שקיים <bdi dir="ltr">Web server.</bdi>
+## Final cleanup
 
-**נקודת הוראה:** <bdi dir="ltr">DNS zone</bdi> אינה <bdi dir="ltr">Domain registration.</bdi> יצירה בפורטל לא מעדכנת <bdi dir="ltr">Registrar.</bdi> בדומיין אמיתי שבבעלותנו משתמשים בכל ארבעת <bdi dir="ltr">NS</bdi> להאצלה; כאן אין שינוי <bdi dir="ltr">DNS</bdi> חיצוני.
+1. Confirm the active tenant and subscription again.
+2. In `rg-az104-m04-demo` and `rg-az104-m04-nsg-asg-demo`, verify that every listed resource was created for this exercise. Do not delete anything you did not create.
+3. Delete both resource groups only if each contains only these demo resources and you created them for this exercise. This removes the VNet, NSG, ASG, NICs, VMs, Public IPs, DNS zones, and VNet link.
+4. Confirm both resource groups and their resources are deleted. Do not rely on stopping or deallocating a resource to avoid all charges.
 
-**תקלות נפוצות:** <bdi dir="ltr">Timeout</bdi> — רשת הכיתה עשויה לחסום <bdi dir="ltr">DNS</bdi> ישיר החוצה; השתמשו במסוף מעבדה מאושר או בדקו <bdi dir="ltr">Recordsets</bdi> בפורטל. <bdi dir="ltr">NXDOMAIN</bdi> בשרת <bdi dir="ltr">Azure</bdi> — בדקו <bdi dir="ltr">FQDN</bdi> ושרת <bdi dir="ltr">NS</bdi> של <bdi dir="ltr">Zone</bdi> זה, ואז המתינו להפצה.
+## Microsoft references
 
-**ניקוי:** מחקו רק <bdi dir="ltr">`m04-demo.example.com`</bdi> בתוך <bdi dir="ltr">RG</bdi> הדמו או השאירו עד ניקוי <bdi dir="ltr">RG.</bdi> אין לשנות <bdi dir="ltr">Parent zone</bdi>, <bdi dir="ltr">Registrar</bdi> או <bdi dir="ltr">Custom domains</bdi> של <bdi dir="ltr">Entra.</bdi>
-
-## הדגמה <bdi dir="ltr">4</bdi> — <bdi dir="ltr">Private DNS</bdi> ו־<bdi dir="ltr">Link</bdi> לרשת
-
-**מטרה:** לראות ש־<bdi dir="ltr">Private zone</bdi> נחשפת לרשתות מקושרות ולא ל־<bdi dir="ltr">Resolver</bdi> הציבורי.
-
-**דרישות:** <bdi dir="ltr">VNet</bdi> מהדגמה <bdi dir="ltr">1</bdi> והרשאות <bdi dir="ltr">Private DNS</bdi> ו־<bdi dir="ltr">VNet link.</bdi> מסלול התצורה אינו דורש <bdi dir="ltr">VM.</bdi> להוכחת <bdi dir="ltr">Resolution</bdi> מתוך הרשת צריך <bdi dir="ltr">VM</bdi> פעיל עם <bdi dir="ltr">Azure-provided DNS</bdi>; <bdi dir="ltr">Cloud Shell</bdi> רגיל **אינו** בתוך <bdi dir="ltr">VNet</bdi> הדמו.
-
-### צעדים — מסלול תצורה זול
-
-1. **<bdi dir="ltr">Private DNS zones > Create</bdi>**: <bdi dir="ltr">RG</bdi> הדמו, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`m04-demo.internal`</bdi>.
-2. ב־**<bdi dir="ltr">Virtual network links > Add</bdi>**: <bdi dir="ltr">Link name</bdi> <bdi dir="ltr">`link-m04-demo`</bdi>, <bdi dir="ltr">Subscription</bdi> מאושר, <bdi dir="ltr">VNet</bdi> <bdi dir="ltr">`vnet-m04-demo`</bdi>. השאירו **<bdi dir="ltr">Enable auto registration</bdi>** כבוי כדי להציג רשומה ידנית בלבד.
-3. שמרו ובדקו <bdi dir="ltr">Link status</bdi> תקין לאחר השלמת הפעולה.
-4. **<bdi dir="ltr">Recordsets > Add</bdi>**: <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`web`</bdi>, <bdi dir="ltr">Type</bdi> **<bdi dir="ltr">A</bdi>**, <bdi dir="ltr">TTL</bdi> <bdi dir="ltr">`60`</bdi>, <bdi dir="ltr">IP</bdi> <bdi dir="ltr">`10.20.10.4`</bdi>. זוהי כתובת <bdi dir="ltr">NIC</bdi> הדמו מהדגמה <bdi dir="ltr">2</bdi>; אם <bdi dir="ltr">NIC</bdi> לא נוצר, זו רשומת תרגול בלבד ולא <bdi dir="ltr">Endpoint</bdi> פעיל.
-5. בדקו **<bdi dir="ltr">VNet > DNS servers</bdi>**: השאירו **<bdi dir="ltr">Default</bdi> (<bdi dir="ltr">Azure-provided</bdi>)**. אין לשנות שרת <bdi dir="ltr">DNS</bdi> ארגוני. ב־<bdi dir="ltr">Resolver</bdi> המקומי שאילתה <bdi dir="ltr">`nslookup web.m04-demo.internal`</bdi> אינה מוכיחה גישה לרשת הפרטית ואינה אמורה לקבל את רשומת <bdi dir="ltr">Azure</bdi> זו.
-
-### הרחבה אופציונלית — <bdi dir="ltr">VM</bdi> זמני לבדיקת <bdi dir="ltr">DNS</bdi> ו־<bdi dir="ltr">Effective rules</bdi>
-
-המסלול עולה כסף ודורש <bdi dir="ltr">Compute quota</bdi>, זמינות <bdi dir="ltr">SKU</bdi> והרשאת <bdi dir="ltr">Virtual machine Contributor.</bdi> אם אינו מאושר, הסתפקו ב־<bdi dir="ltr">Zone</bdi>, <bdi dir="ltr">Record</bdi> ו־<bdi dir="ltr">Link</bdi>; אין לטעון שנבדקה <bdi dir="ltr">Resolution.</bdi>
-
-1. **<bdi dir="ltr">Virtual machines > Create > Azure virtual machine</bdi>**: <bdi dir="ltr">RG</bdi> הדמו, <bdi dir="ltr">Name</bdi> <bdi dir="ltr">`vm-m04-dns`</bdi>, <bdi dir="ltr">Region</bdi> **<bdi dir="ltr">West Europe</bdi>**, <bdi dir="ltr">Availability</bdi> **<bdi dir="ltr">No infrastructure redundancy required</bdi>**, <bdi dir="ltr">Image</bdi> **<bdi dir="ltr">Ubuntu Server 22.04 LTS x64 Gen2</bdi>**, <bdi dir="ltr">Size</bdi> **<bdi dir="ltr">Standard_B1s</bdi>** אם זמין. אין להתחייב ל־<bdi dir="ltr">Reservation</bdi>; אם <bdi dir="ltr">SKU</bdi> חסום, מנהל המעבדה יבחר גודל קטן מאושר לפני השיעור.
-2. <bdi dir="ltr">Authentication type</bdi> **<bdi dir="ltr">SSH public key</bdi>**, <bdi dir="ltr">Username</bdi> <bdi dir="ltr">`azureadmin`</bdi>, השתמשו במפתח מעבדה קיים או <bdi dir="ltr">Generated key</bdi> שמור אצל המרצה בלבד. **<bdi dir="ltr">Public inbound ports</bdi> = <bdi dir="ltr">None</bdi>**. אין להדפיס <bdi dir="ltr">Private key</bdi> או להכניסו למסמך.
-3. **<bdi dir="ltr">Disks</bdi>**: <bdi dir="ltr">Standard SSD LRS</bdi> קטן לפי ברירת המחדל הנתמכת של התמונה, ללא <bdi dir="ltr">Data disks.</bdi>
-4. **<bdi dir="ltr">Networking</bdi>**: <bdi dir="ltr">VNet</bdi> <bdi dir="ltr">`vnet-m04-demo`</bdi>, <bdi dir="ltr">Subnet</bdi> <bdi dir="ltr">`snet-shared`</bdi>, <bdi dir="ltr">Public IP</bdi> **<bdi dir="ltr">Create new</bdi>** בשם <bdi dir="ltr">`pip-m04-dns`</bdi>, <bdi dir="ltr">SKU</bdi> **<bdi dir="ltr">Standard Static</bdi>**, <bdi dir="ltr">NIC NSG</bdi> **<bdi dir="ltr">None</bdi>** כי <bdi dir="ltr">NSG</bdi> משויך ל־<bdi dir="ltr">Subnet.</bdi> אין <bdi dir="ltr">Bastion</bdi>, <bdi dir="ltr">Load balancer</bdi> או <bdi dir="ltr">NAT Gateway.</bdi>
-5. <bdi dir="ltr">Public IP</bdi> כאן נדרש ליציאה מפורשת עבור <bdi dir="ltr">VM Agent</bdi> ו־<bdi dir="ltr">Run Command</bdi>; הוא אינו נדרש ל־<bdi dir="ltr">Private DNS</bdi> עצמו. אין לפתוח פורט נכנס. בדקו <bdi dir="ltr">Outbound rules</bdi> שלא נוספה חסימת <bdi dir="ltr">HTTPS</bdi> של <bdi dir="ltr">Agent.</bdi>
-6. **<bdi dir="ltr">Management/Monitoring</bdi>**: אל תפעילו <bdi dir="ltr">Auto-shutdown</bdi> במקום ניקוי, <bdi dir="ltr">Backup</bdi> או שירותים בתשלום שאינם נחוצים. **<bdi dir="ltr">Review + create > Create</bdi>**. אין להשתמש ב־<bdi dir="ltr">NIC</bdi> העצמאי <bdi dir="ltr">`nic-m04-web`</bdi>; האשף יוצר <bdi dir="ltr">NIC</bdi> חדש.
-7. לאחר **<bdi dir="ltr">Running</bdi>**, פתחו **<bdi dir="ltr">VM > Networking / Network settings</bdi>** וזהו את <bdi dir="ltr">NIC</bdi> החדש. הוסיפו אותו ל־<bdi dir="ltr">`asg-m04-web`</bdi> דרך **<bdi dir="ltr">NIC > Application security groups</bdi>**. כעת אפשר לפתוח **<bdi dir="ltr">Effective security rules</bdi>** לפי הדגמה <bdi dir="ltr">2.</bdi>
-8. ב־**<bdi dir="ltr">NIC > IP configurations > ipconfig1</bdi>** בדקו את כתובת ה־<bdi dir="ltr">IP</bdi> הפרטית שהוקצתה. <bdi dir="ltr">`.4`</bdi> תפוסה על ידי <bdi dir="ltr">NIC</bdi> העצמאי אם נוצר; **אל תנחשו** את כתובת <bdi dir="ltr">VM.</bdi>
-9. הוסיפו ל־<bdi dir="ltr">Private zone</bdi> רשומת <bdi dir="ltr">A</bdi> בשם <bdi dir="ltr">`probe`</bdi>, <bdi dir="ltr">TTL</bdi> <bdi dir="ltr">`60`</bdi>, עם **כתובת <bdi dir="ltr">VM</bdi> שהועתקה**.
-10. <span dir="ltr">**VM > Run command > RunShellScript**:</span>
-
-    <div dir="ltr" align="right">
-
-    ```bash
-    nslookup probe.m04-demo.internal
-    ```
-
-    </div>
-
-
-    מצופה תשובה עם <bdi dir="ltr">IP</bdi> ה־<bdi dir="ltr">VM.</bdi> אם <bdi dir="ltr">`nslookup`</bdi> אינו מותקן, <bdi dir="ltr">RunShellScript</bdi> יכול להשתמש בלי התקנת חבילות:
-
-    <div dir="ltr" align="right">
-
-    ```bash
-    getent ahostsv4 probe.m04-demo.internal
-    ```
-
-    </div>
-
-
-11. אופציונלי לקריאה בלבד: הציגו את **<bdi dir="ltr">Enable auto registration</bdi>** ב־<bdi dir="ltr">VNet link.</bdi> השאירו אותו כבוי; <bdi dir="ltr">Auto-registration</bdi> נועדה לרישום <bdi dir="ltr">VM</bdi> ואינה יוצרת אוטומטית כל רשומת שירות שרוצים.
-
-**תוצאה ואימות:** במסלול הראשי <bdi dir="ltr">Zone</bdi>, <bdi dir="ltr">Record</bdi> ו־<bdi dir="ltr">Link</bdi> קיימים. בהרחבה, שאילתה מתוך <bdi dir="ltr">VM</bdi> מחזירה את כתובתו הפרטית. תשובה מ־<bdi dir="ltr">DNS</bdi> אינה מוכיחה שה־<bdi dir="ltr">VM</bdi> מקבל <bdi dir="ltr">HTTP</bdi> או <bdi dir="ltr">Ping.</bdi>
-
-**נקודת הוראה:** <bdi dir="ltr">Peering</bdi> לבדו אינו קישור <bdi dir="ltr">Private DNS</bdi>; נדרשים <bdi dir="ltr">Links</bdi> או פתרון <bdi dir="ltr">DNS</bdi> מתאים. לקוח <bdi dir="ltr">On-premises</bdi> צריך <bdi dir="ltr">DNS forwarding/resolver</bdi> וקישור רשת; לא נפרוס <bdi dir="ltr">Private Resolver</bdi>, <bdi dir="ltr">VPN</bdi> או <bdi dir="ltr">ExpressRoute</bdi> במודול זה.
-
-**תקלות נפוצות:** <bdi dir="ltr">Run Command</bdi> תקוע — בדקו <bdi dir="ltr">VM Agent</bdi> ויציאת <bdi dir="ltr">HTTPS</bdi> מפורשת; לא פותחים <bdi dir="ltr">SSH</bdi> ל־<bdi dir="ltr">Internet. DNS</bdi> לא נפתר — בדקו <bdi dir="ltr">Link</bdi>, <bdi dir="ltr">FQDN</bdi>, <bdi dir="ltr">Azure-provided DNS</bdi> וכתובת <bdi dir="ltr">Record.</bdi> אל תבדקו <bdi dir="ltr">Private zone</bdi> מתוך <bdi dir="ltr">Cloud Shell</bdi> רגיל.
-
-**ניקוי:** אם נוצר <bdi dir="ltr">VM</bdi>, מחקו אותו ואת <bdi dir="ltr">NIC</bdi>, <bdi dir="ltr">OS disk</bdi> ו־<bdi dir="ltr">Public IP</bdi> שיצר האשף, או מחקו את <bdi dir="ltr">RG</bdi> הבלעדי אחרי בדיקת רשימת המשאבים. <bdi dir="ltr">Stop</bdi> (<bdi dir="ltr">deallocated</bdi>) חוסך <bdi dir="ltr">Compute</bdi> אך אינו מבטל חיוב <bdi dir="ltr">Disk/Public IP/DNS.</bdi> הסירו רק <bdi dir="ltr">Link</bdi> ורשומות הדמו, ואז מחקו את <bdi dir="ltr">Private zone.</bdi> בסיום המודול, ודאו <bdi dir="ltr">Tenant</bdi> ומינוי, שאין משאבים זרים ב־<bdi dir="ltr">RG</bdi>, ובצעו **<bdi dir="ltr">Delete resource group</bdi>** רק ל־<bdi dir="ltr">`rg-az104-m04-demo`</bdi>.
-
-## מקורות <bdi dir="ltr">Microsoft</bdi>
-
-- [<bdi dir="ltr">Virtual network concepts</bdi> וכתובות שמורות](https://learn.microsoft.com/en-us/azure/virtual-network/concepts-and-best-practices)
-- [<bdi dir="ltr">Public IP</bdi> — <bdi dir="ltr">SKUs</bdi> והקצאה](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/public-ip-addresses)
-- [<bdi dir="ltr">Default outbound access</bdi> והצורך ביציאה מפורשת](https://learn.microsoft.com/en-us/azure/virtual-network/ip-services/default-outbound-access)
-- [ניהול <bdi dir="ltr">NSG</bdi>](https://learn.microsoft.com/en-us/azure/virtual-network/manage-network-security-group)
-- [<bdi dir="ltr">Application security groups</bdi> ומגבלות](https://learn.microsoft.com/en-us/azure/virtual-network/application-security-groups)
-- <span dir="ltr">[Effective security rules](https://learn.microsoft.com/en-us/azure/virtual-network/manage-network-security-group#view-effective-security-rules)</span>
-- [<bdi dir="ltr">Public DNS zone</bdi> ו־<bdi dir="ltr">Record</bdi> בפורטל](https://learn.microsoft.com/en-us/azure/dns/dns-getstarted-portal)
-- [<bdi dir="ltr">Private DNS zone</bdi> ו־<bdi dir="ltr">VNet link</bdi>](https://learn.microsoft.com/en-us/azure/dns/private-dns-getstarted-portal)
-- [<bdi dir="ltr">Run Command</bdi> ב־<bdi dir="ltr">Linux</bdi>](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/run-command)
-
-</div>
+- [Virtual network concepts and best practices](https://learn.microsoft.com/azure/virtual-network/concepts-and-best-practices)
+- [Public IP addresses](https://learn.microsoft.com/azure/virtual-network/ip-services/public-ip-addresses)
+- [Manage network security groups](https://learn.microsoft.com/azure/virtual-network/manage-network-security-group)
+- [Application security groups](https://learn.microsoft.com/azure/virtual-network/application-security-groups)
+- [Public DNS zones and records](https://learn.microsoft.com/azure/dns/dns-zones-records)
+- [Private DNS zones and VNet links](https://learn.microsoft.com/azure/dns/private-dns-getstarted-portal)
+- [Private DNS auto-registration](https://learn.microsoft.com/azure/dns/private-dns-autoregistration)
