@@ -6,7 +6,7 @@ This English-language guide is for instructors to demonstrate the activities and
 
 ## Before you begin
 
-- Confirm the active tenant and subscription in **Azure portal > Settings > Directories + subscriptions**. Before using Azure CLI, verify that it uses the same tenant and subscription as Azure PowerShell.
+- Confirm the active tenant and subscription in **Azure portal > Settings > Directories + subscriptions** and in Azure PowerShell.
 - Use a dedicated, non-production subscription. The guide creates one resource group and two empty Storage accounts. Storage costs may apply while the accounts exist.
 - The resource group name is fixed as `rg-az104-m03-guide`. If it already exists, stop and inspect it. Do not reuse or delete an object you did not create.
 - Storage account names must be globally unique. The deployment steps generate random names for that reason. This is separate from the resource group name.
@@ -158,7 +158,7 @@ This English-language guide is for instructors to demonstrate the activities and
 
 ### Part 2: Bicep template
 
-**Additional requirements:** Bicep CLI is available, and Azure CLI is authenticated and points to the same tenant and subscription as Azure PowerShell.
+**Additional requirements:** Azure PowerShell modules `Az.Resources` and `Az.Storage` and the Bicep CLI are available. Use the Azure PowerShell context verified in Demo 2.
 
 1. In PowerShell, navigate to the Module 03 directory in your checkout and confirm the Bicep template is present:
 
@@ -178,30 +178,30 @@ This English-language guide is for instructors to demonstrate the activities and
    $bicepName = "az104m03b$token"
 
    # Check whether Azure can use this name.
-   az storage account check-name --name $bicepName -o json
+   Get-AzStorageAccountNameAvailability -Name $bicepName
    ```
 
-   Continue only if the result shows `nameAvailable` as `true`. If the name is unavailable, generate a new token and check again.
+   Continue only if the result shows `NameAvailable` as `True`. If the name is unavailable, generate a new token and check again.
 
 3. Before using Bicep, check that the CLI is available:
 
    ```powershell
    # Check the installed Bicep version.
-   az bicep version
+   bicep --version
    ```
 
    Validate and preview the Bicep deployment:
 
    ```powershell
-   # Check whether the Bicep deployment is valid.
-   az deployment group validate --resource-group $rg `
-       --template-file .\Storage.bicep `
-       --parameters "storageAccountName=$bicepName"
+   # Set the template parameter and check whether the deployment is valid.
+   $bicepParameters = @{ storageAccountName = $bicepName }
+   Test-AzResourceGroupDeployment -ResourceGroupName $rg `
+       -TemplateFile .\Storage.bicep -TemplateParameterObject $bicepParameters
 
    # Preview the changes without creating resources.
-   az deployment group what-if --resource-group $rg `
-       --template-file .\Storage.bicep `
-       --parameters "storageAccountName=$bicepName" --mode Incremental
+   New-AzResourceGroupDeployment -ResourceGroupName $rg `
+       -TemplateFile .\Storage.bicep -TemplateParameterObject $bicepParameters `
+       -Mode Incremental -WhatIf
    ```
 
    Stop if the preview shows unexpected resources or changes.
@@ -210,13 +210,13 @@ This English-language guide is for instructors to demonstrate the activities and
 
    ```powershell
    # Deploy the Bicep template to the demo resource group.
-   az deployment group create --name "m03-bicep-demo" `
-       --resource-group $rg --template-file .\Storage.bicep `
-       --parameters "storageAccountName=$bicepName" --mode Incremental
+   New-AzResourceGroupDeployment -Name "m03-bicep-demo" `
+       -ResourceGroupName $rg -TemplateFile .\Storage.bicep `
+       -TemplateParameterObject $bicepParameters -Mode Incremental
 
    # Display the deployed storage account's details.
-   az storage account show --resource-group $rg --name $bicepName `
-       --query "{name:name,location:location,kind:kind,sku:sku.name,state:provisioningState}" -o json
+   Get-AzStorageAccount -ResourceGroupName $rg -Name $bicepName |
+       Select-Object StorageAccountName, Location, Kind, Sku, ProvisioningState
    ```
 
 5. In **Resource group > Deployments**, review `m03-bicep-demo`. If you also completed Part 1, review `m03-json-demo` and compare the locations. The JSON template uses its fixed location; Bicep uses the resource group's location.
@@ -245,7 +245,7 @@ This English-language guide is for instructors to demonstrate the activities and
 
 ## Final cleanup
 
-1. Confirm Azure PowerShell and Azure CLI still target the demo tenant and subscription.
+1. Confirm Azure PowerShell still targets the demo tenant and subscription.
 2. Review `rg-az104-m03-guide` in the portal. Confirm it contains only the resource group, Storage accounts, and deployments created for this guide.
 3. Delete the dedicated resource group with confirmation:
 
@@ -263,6 +263,6 @@ This English-language guide is for instructors to demonstrate the activities and
 - [Azure PowerShell context persistence](https://learn.microsoft.com/en-us/powershell/azure/context-persistence)
 - [Manage Azure CLI subscriptions](https://learn.microsoft.com/en-us/cli/azure/manage-azure-subscriptions-azure-cli)
 - [ARM template what-if](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-what-if)
-- [Deploy Bicep with Azure CLI](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-cli)
+- [Deploy Bicep with Azure PowerShell](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/deploy-powershell)
 - [Export ARM templates in the portal](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/export-template-portal)
 - [Deploy a Quickstart template](https://learn.microsoft.com/en-us/azure/azure-resource-manager/templates/deploy-portal)
