@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="850" viewBox="0 0 1760 850" role="img" aria-labelledby="title description">
+  <title id="title">Module 8 virtual machine lab and demos</title>
+  <desc id="description">Lab preparation creates a resource group, virtual network, VM subnet, network security group with no custom rules, and a Standard static public IP. Demo 1 adds an RDP rule and creates a Windows VM. Demo 2 resizes that VM. Demo 3 reviews availability options without deployment. Demo 4 optionally deploys a Windows scale set on the same subnet and scales it from one instance to two and back to one.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#173d61" flood-opacity=".12"/>
+    </filter>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #17365b; }
+      .title { font-size: 35px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #526981; }
+      .section { font-size: 21px; font-weight: 700; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; fill: #526981; }
+      .step { font-size: 16px; font-weight: 700; fill: #0875cc; letter-spacing: 1px; }
+      .tag { font-size: 15px; font-weight: 700; fill: #006e67; }
+    </style>
+  </defs>
+  <rect width="1760" height="850" fill="#f5f8fc"/>
+  <text x="55" y="61" class="title">Module 08: Virtual Machine Lab</text>
+  <text x="55" y="94" class="subtitle">West Europe · rg-az104-m08-demo · one prepared network supports the four demos</text>
+
+  <rect x="45" y="125" width="1670" height="140" rx="17" fill="#eaf4ff" stroke="#88bdec" stroke-width="2"/>
+  <text x="72" y="161" class="step">LAB PREPARATION</text>
+  <text x="72" y="197" class="section">PowerShell + Bicep create:</text>
+  <text x="365" y="197" class="body">vnet-demo08</text>
+  <text x="365" y="225" class="small">10.68.0.0/16</text>
+  <text x="650" y="197" class="body">snet-vm</text>
+  <text x="650" y="225" class="small">10.68.1.0/24</text>
+  <text x="935" y="197" class="body">nsg-demo08</text>
+  <text x="935" y="225" class="small">Attached to subnet</text>
+  <rect x="1310" y="170" width="375" height="62" rx="10" fill="#fff" stroke="#b3d2ee"/>
+  <text x="1328" y="195" class="small">Azure default NSG rules only</text>
+  <text x="1328" y="217" class="small">No VM or custom rule yet</text>
+
+  <rect x="45" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="470" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="895" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="1320" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+
+  <text x="70" y="351" class="step">DEMO 1</text>
+  <text x="70" y="386" class="heading">Create and connect</text>
+  <rect x="70" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="88" y="440" class="body">Windows VM</text>
+  <text x="88" y="464" class="small">vm-demo08 · uses pip-demo08</text>
+  <text x="70" y="524" class="body">Add RDP rule for instructor IP</text>
+  <text x="70" y="558" class="body">Create the VM in the portal</text>
+  <text x="70" y="592" class="body">Connect over TCP 3389</text>
+  <rect x="70" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="160" y="643" text-anchor="middle" class="tag">LIVE DEMO</text>
+
+  <text x="495" y="351" class="step">DEMO 2</text>
+  <text x="495" y="386" class="heading">Resize the VM</text>
+  <rect x="495" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="513" y="440" class="body">Reuse vm-demo08</text>
+  <text x="513" y="464" class="small">Vertical scaling</text>
+  <text x="495" y="524" class="body">Resize to 8 vCPUs, 32 GiB</text>
+  <text x="495" y="558" class="body">Confirm the new values</text>
+  <text x="495" y="592" class="body">Verify in Windows</text>
+  <rect x="495" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="585" y="643" text-anchor="middle" class="tag">REUSES VM</text>
+
+  <text x="920" y="351" class="step">DEMO 3</text>
+  <text x="920" y="386" class="heading">Availability options</text>
+  <rect x="920" y="411" width="345" height="70" rx="10" fill="#f4efff"/>
+  <text x="938" y="440" class="body">Zones and availability sets</text>
+  <text x="938" y="464" class="small">Review in the creation wizard</text>
+  <text x="920" y="524" class="body">Compare failure scopes</text>
+  <text x="920" y="558" class="body">Review fault and update domains</text>
+  <text x="920" y="592" class="body">Cancel without deploying</text>
+  <rect x="920" y="620" width="180" height="35" rx="17" fill="#f1ecff"/>
+  <text x="1010" y="643" text-anchor="middle" class="tag" style="fill:#674e9c">PORTAL ONLY</text>
+
+  <text x="1345" y="351" class="step">DEMO 4</text>
+  <text x="1345" y="386" class="heading">VM scale set</text>
+  <rect x="1345" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="1363" y="440" class="body">vmss-demo08</text>
+  <text x="1363" y="464" class="small">Windows · no public instance IP</text>
+  <text x="1345" y="524" class="body">Deploy one instance</text>
+  <text x="1345" y="558" class="body">Manual scale: 1 → 2 → 1</text>
+  <text x="1345" y="592" class="body">Review autoscale without saving</text>
+  <rect x="1345" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="1435" y="643" text-anchor="middle" class="tag">OPTIONAL</text>
+
+  <rect x="45" y="727" width="1670" height="72" rx="14" fill="#e6eef7"/>
+  <text x="70" y="758" class="body">Preparation creates the network and public IP only. The VM, RDP rule, and optional scale set are created during the demos.</text>
+  <text x="70" y="782" class="small">Demo 2 reuses the VM from Demo 1. Demo 4 uses the prepared VNet; Demo 3 does not deploy resources.</text>
+</svg>
