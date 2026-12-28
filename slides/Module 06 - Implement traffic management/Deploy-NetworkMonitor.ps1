@@ -11,7 +11,7 @@
 
 [CmdletBinding()]
 param (
-    [string]$ResourceGroupName = 'network-monitor',
+    [string]$ResourceGroupName = 'rg-az104-m06-demo',
 
     [string]$Location = 'westeurope',
 

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="750" viewBox="0 0 1600 750" role="img" aria-labelledby="title description">
+  <title id="title">Module 7 storage demo sequence</title>
+  <desc id="description">Four sequential demos use a private storage account: create the account, upload a blob and review lifecycle management, test a read-only SAS, and create and browse an Azure file share.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#4a8fcb"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#173d61" flood-opacity=".12"/>
+    </filter>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #17365b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #526981; }
+      .step { font-size: 16px; font-weight: 700; fill: #0875cc; letter-spacing: 1px; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .label { font-size: 18px; font-weight: 600; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; fill: #526981; }
+      .tag { font-size: 15px; font-weight: 600; fill: #006e67; }
+      .link { fill: none; stroke: #4a8fcb; stroke-width: 4; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1600" height="750" fill="#f5f8fc"/>
+  <text x="65" y="65" class="title">Module 07: Storage Demo Flow</text>
+  <text x="65" y="98" class="subtitle">All four demos share one storage account; data operations run from the Windows VM.</text>
+
+  <rect x="45" y="150" width="345" height="420" rx="18" fill="#fff" filter="url(#shadow)"/>
+  <rect x="433" y="150" width="345" height="420" rx="18" fill="#fff" filter="url(#shadow)"/>
+  <rect x="821" y="150" width="345" height="420" rx="18" fill="#fff" filter="url(#shadow)"/>
+  <rect x="1209" y="150" width="345" height="420" rx="18" fill="#fff" filter="url(#shadow)"/>
+  <path d="M 395 359 H 428" class="link"/>
+  <path d="M 783 359 H 816" class="link"/>
+  <path d="M 1171 359 H 1204" class="link"/>
+
+  <text x="70" y="190" class="step">DEMO 1</text>
+  <text x="70" y="225" class="heading">Storage account</text>
+  <rect x="70" y="253" width="295" height="85" rx="10" fill="#eaf4ff"/>
+  <text x="86" y="285" class="label">Standard / LRS</text>
+  <text x="86" y="312" class="small">Public network access disabled</text>
+  <text x="70" y="379" class="body">Blob private endpoint</text>
+  <text x="70" y="413" class="body">File private endpoint</text>
+  <text x="70" y="447" class="body">Private DNS + Entra roles</text>
+  <rect x="70" y="492" width="180" height="38" rx="19" fill="#e4f6f2"/>
+  <text x="160" y="517" text-anchor="middle" class="tag">PRIVATE ACCESS</text>
+
+  <text x="458" y="190" class="step">DEMO 2</text>
+  <text x="458" y="225" class="heading">Blob storage</text>
+  <rect x="458" y="253" width="295" height="85" rx="10" fill="#eaf4ff"/>
+  <text x="474" y="285" class="label">classroom / demo07.txt</text>
+  <text x="474" y="312" class="small">Private container · block blob</text>
+  <text x="458" y="379" class="body">Upload a blob</text>
+  <text x="458" y="413" class="body">Review access tiers</text>
+  <text x="458" y="447" class="body">Configure a lifecycle rule</text>
+  <rect x="458" y="492" width="180" height="38" rx="19" fill="#e4f6f2"/>
+  <text x="548" y="517" text-anchor="middle" class="tag">BLOB ENDPOINT</text>
+
+  <text x="846" y="190" class="step">DEMO 3</text>
+  <text x="846" y="225" class="heading">Storage security</text>
+  <rect x="846" y="253" width="295" height="85" rx="10" fill="#eaf4ff"/>
+  <text x="862" y="285" class="label">User delegation SAS</text>
+  <text x="862" y="312" class="small">One blob · read only · short expiry</text>
+  <text x="846" y="379" class="body">Test the unsigned blob URL</text>
+  <text x="846" y="413" class="body">Generate and test the SAS</text>
+  <text x="846" y="447" class="body">Private network path still required</text>
+  <rect x="846" y="492" width="180" height="38" rx="19" fill="#e4f6f2"/>
+  <text x="936" y="517" text-anchor="middle" class="tag">BLOB ENDPOINT</text>
+
+  <text x="1234" y="190" class="step">DEMO 4</text>
+  <text x="1234" y="225" class="heading">Azure Files</text>
+  <rect x="1234" y="253" width="295" height="85" rx="10" fill="#eaf4ff"/>
+  <text x="1250" y="285" class="label">demo-share</text>
+  <text x="1250" y="312" class="small">SMB file share · portal browsing</text>
+  <text x="1234" y="379" class="body">Create a share</text>
+  <text x="1234" y="413" class="body">Upload a file</text>
+  <text x="1234" y="447" class="body">Review connection options</text>
+  <rect x="1234" y="492" width="180" height="38" rx="19" fill="#e4f6f2"/>
+  <text x="1324" y="517" text-anchor="middle" class="tag">FILE ENDPOINT</text>
+
+  <rect x="45" y="610" width="1509" height="82" rx="14" fill="#e6eef7"/>
+  <text x="70" y="644" class="label">Key distinction</text>
+  <text x="70" y="673" class="body">Private endpoints provide the network path. Microsoft Entra roles or a scoped SAS authorize data access; neither replaces the private network path.</text>
+</svg>

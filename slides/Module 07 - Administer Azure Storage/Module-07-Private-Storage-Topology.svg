@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1000" viewBox="0 0 1800 1000" role="img" aria-labelledby="title description">
+  <title id="title">Module 7 Azure Storage environment</title>
+  <desc id="description">After Demo 1, an instructor connects to a Windows Server 2025 virtual machine through time-limited JIT RDP. The VM uses separate Blob and File private endpoints to access a storage account. Private DNS zones linked to the virtual network resolve the storage hostnames to the endpoints' private IP addresses. Public network access to the storage account is disabled.</desc>
+  <defs>
+    <marker id="blue-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#0875cc"/>
+    </marker>
+    <marker id="teal-arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0 L10 5 L0 10 Z" fill="#007f75"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#173d61" flood-opacity=".12"/>
+    </filter>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #17365b; }
+      .title { font-size: 34px; font-weight: 700; }
+      .subtitle { font-size: 18px; fill: #526981; }
+      .section { font-size: 23px; font-weight: 700; }
+      .label { font-size: 19px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; fill: #526981; }
+      .teal { fill: #006e67; }
+      .blue-line { fill: none; stroke: #0875cc; stroke-width: 4; marker-end: url(#blue-arrow); }
+      .private-line { fill: none; stroke: #007f75; stroke-width: 4; marker-end: url(#teal-arrow); }
+      .dns-line { fill: none; stroke: #7a62b5; stroke-width: 3; stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+
+  <rect width="1800" height="1000" fill="#f5f8fc"/>
+  <text x="50" y="58" class="title">Module 07: Private Storage Environment</text>
+  <text x="50" y="91" class="subtitle">Environment after Demo 1 · West Europe · storage data uses private endpoints</text>
+
+  <rect x="280" y="130" width="1470" height="770" rx="22" fill="#fff" stroke="#a9bfd4" stroke-width="2"/>
+  <text x="310" y="168" class="section">Resource group: rg-az104-m07-demo</text>
+
+  <rect x="315" y="200" width="920" height="445" rx="18" fill="#eaf4ff" stroke="#88bdec" stroke-width="2"/>
+  <text x="345" y="237" class="section">vnet-m07-demo</text>
+  <text x="1205" y="237" text-anchor="end" class="body">10.70.0.0/16</text>
+
+  <rect x="345" y="265" width="335" height="340" rx="14" fill="#fff" stroke="#b3d2ee" stroke-width="2"/>
+  <text x="370" y="297" class="label">snet-vm</text>
+  <text x="370" y="321" class="small">10.70.1.0/24</text>
+
+  <rect x="800" y="265" width="405" height="340" rx="14" fill="#fff" stroke="#b3d2ee" stroke-width="2"/>
+  <text x="825" y="297" class="label">snet-private-endpoints</text>
+  <text x="825" y="321" class="small">10.70.2.0/24</text>
+
+  <rect x="25" y="365" width="220" height="176" rx="16" fill="#fff" filter="url(#shadow)"/>
+  <rect x="48" y="390" width="50" height="38" rx="4" fill="#dbeeff" stroke="#0875cc" stroke-width="2"/>
+  <path d="M58 436 H88 M73 429 V436" stroke="#0875cc" stroke-width="2"/>
+  <text x="112" y="415" class="label">Your PC</text>
+  <text x="48" y="469" class="body">Instructor</text>
+  <text x="48" y="495" class="small">Time-limited RDP</text>
+  <text x="48" y="518" class="small">to the VM's public IP</text>
+
+  <rect x="375" y="365" width="275" height="190" rx="14" fill="#fff" stroke="#0875cc" stroke-width="2" filter="url(#shadow)"/>
+  <rect x="398" y="389" width="46" height="36" rx="4" fill="#dbeeff" stroke="#0875cc" stroke-width="2"/>
+  <path d="M408 432 H434 M421 426 V432" stroke="#0875cc" stroke-width="2"/>
+  <text x="462" y="414" class="label">Windows VM</text>
+  <text x="398" y="462" class="body">vm-m07-demo</text>
+  <text x="398" y="489" class="small">Windows Server 2025</text>
+  <text x="398" y="515" class="small">NSG + public IP + JIT</text>
+  <text x="398" y="539" class="small">Browser and PowerShell</text>
+
+  <path d="M245 453 H372" class="blue-line"/>
+  <rect x="257" y="408" width="105" height="36" rx="7" fill="#f5f8fc"/>
+  <text x="310" y="424" text-anchor="middle" class="small">JIT RDP</text>
+  <text x="310" y="440" text-anchor="middle" class="small">TCP 3389</text>
+
+  <rect x="825" y="350" width="355" height="96" rx="12" fill="#e9f8f5" stroke="#54b5a6" stroke-width="2"/>
+  <text x="847" y="383" class="label teal">pe-m07-blob</text>
+  <text x="847" y="409" class="body">Blob private endpoint</text>
+  <text x="847" y="432" class="small">Private IP in 10.70.2.0/24</text>
+  <rect x="825" y="485" width="355" height="96" rx="12" fill="#e9f8f5" stroke="#54b5a6" stroke-width="2"/>
+  <text x="847" y="518" class="label teal">pe-m07-file</text>
+  <text x="847" y="544" class="body">File private endpoint</text>
+  <text x="847" y="567" class="small">Private IP in 10.70.2.0/24</text>
+
+  <path d="M650 398 H822" class="private-line"/>
+  <text x="736" y="382" text-anchor="middle" class="small">HTTPS 443</text>
+  <path d="M650 533 H822" class="private-line"/>
+  <text x="736" y="517" text-anchor="middle" class="small">HTTPS 443</text>
+  <text x="736" y="555" text-anchor="middle" class="small">SMB 445 (not demoed)</text>
+
+  <rect x="1270" y="265" width="440" height="340" rx="16" fill="#fff" stroke="#83a9cc" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1295" y="299" class="section">Storage account</text>
+  <text x="1295" y="324" class="small">Standard · LRS · public network access disabled</text>
+  <rect x="1300" y="350" width="380" height="96" rx="12" fill="#f0f6ff" stroke="#b3d2ee"/>
+  <text x="1322" y="383" class="label">Blob service</text>
+  <text x="1322" y="409" class="body">Container and blobs</text>
+  <text x="1322" y="432" class="small">Lifecycle rule and SAS demo</text>
+  <rect x="1300" y="485" width="380" height="96" rx="12" fill="#f0f6ff" stroke="#b3d2ee"/>
+  <text x="1322" y="518" class="label">File service</text>
+  <text x="1322" y="544" class="body">SMB file share</text>
+  <text x="1322" y="567" class="small">File share and portal browsing</text>
+  <path d="M1180 398 H1297" class="private-line"/>
+  <path d="M1180 533 H1297" class="private-line"/>
+
+  <path d="M710 645 V704" class="dns-line"/>
+  <text x="727" y="680" class="small">VNet links</text>
+  <rect x="315" y="704" width="1395" height="165" rx="16" fill="#f8f5ff" stroke="#bfaee2" stroke-width="2"/>
+  <text x="342" y="739" class="section">Private DNS zones</text>
+  <text x="342" y="764" class="small">Both zones are linked to vnet-m07-demo; endpoint IPs are dynamically assigned.</text>
+  <rect x="342" y="780" width="655" height="68" rx="10" fill="#fff" stroke="#d4c8ed"/>
+  <text x="362" y="807" class="body">privatelink.blob.core.windows.net</text>
+  <text x="362" y="833" class="small">&lt;account&gt; A record → Blob endpoint private IP</text>
+  <rect x="1016" y="780" width="665" height="68" rx="10" fill="#fff" stroke="#d4c8ed"/>
+  <text x="1036" y="807" class="body">privatelink.file.core.windows.net</text>
+  <text x="1036" y="833" class="small">&lt;account&gt; A record → File endpoint private IP</text>
+
+  <text x="50" y="945" class="body">Use normal storage hostnames. Private DNS resolves them to endpoint IPs; the VM reaches each service through Private Link.</text>
+  <text x="50" y="972" class="small">The storage account, endpoints, and DNS zones are created in Demo 1 after the lab deployment.</text>
+</svg>

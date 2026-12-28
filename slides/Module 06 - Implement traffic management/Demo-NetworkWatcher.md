@@ -3,7 +3,7 @@
 # <span dir="ltr">Network Watcher Demo Checklist (Step-by-Step)</span>
 
 <span dir="ltr">Open [Azure Portal](https://portal.azure.com) > **Network Watcher**.</span>\
-<span dir="ltr">Target Resource Group: **`network-monitor`** | Region: **`West Europe`** (or your deployed region).</span>
+<span dir="ltr">Target Resource Group: **`rg-az104-m06-demo`** | Region: **`West Europe`** (or your deployed region).</span>
 
 ---
 
@@ -22,7 +22,7 @@
 1. <span dir="ltr">In the Azure portal search box, search for **monitoring**, select **Networking monitoring & management**, then open the **Monitoring** blade on the left and select **Topology**.</span>
 2. <span dir="ltr">Set **Scope**:</span>
    * <span dir="ltr">**Subscription:** Your subscription</span>
-   * <span dir="ltr">**Resource group:** `network-monitor`</span>
+   * <span dir="ltr">**Resource group:** `rg-az104-m06-demo`</span>
    * <span dir="ltr">**Location:** `West Europe`</span>
 3. <span dir="ltr">Expand both VNets (`vnet-nm1` and `vnet-nm2`) and their resources.</span>
 4. <span dir="ltr">Highlight the VMs, NICs, Subnets, NSGs (`nsg-nm1`, `nsg-nm2`), and the VNet peering link. *(Note: Topology visualizations can lag slightly behind recent changes).*</span>
@@ -36,7 +36,7 @@
 ### <span dir="ltr">2.1 Next Hop (Routing Check)</span>
 1. <span dir="ltr">Go to **Network diagnostic > Next hop**.</span>
 2. <span dir="ltr">Select:</span>
-   * <span dir="ltr">**Resource group:** `network-monitor`</span>
+   * <span dir="ltr">**Resource group:** `rg-az104-m06-demo`</span>
    * <span dir="ltr">**Virtual machine:** `vmnm1`</span>
    * <span dir="ltr">**Source IP address:** `VM1-IP`</span>
    * <span dir="ltr">**Destination IP address:** `VM2-IP`</span>
@@ -69,7 +69,7 @@
 ## <span dir="ltr">Step 3: Break Connectivity, Diagnose, and Repair</span>
 
 ### <span dir="ltr">3.1 Introduce an Outbound NSG Block</span>
-1. <span dir="ltr">In a separate tab, open **Resource group `network-monitor` > `nsg-nm1` > Settings > Outbound security rules > + Add**.</span>
+1. <span dir="ltr">In a separate tab, open **Resource group `rg-az104-m06-demo` > `nsg-nm1` > Settings > Outbound security rules > + Add**.</span>
 2. <span dir="ltr">Configure the rule:</span>
 
    | <span dir="ltr">Setting</span> | <span dir="ltr">Value</span> |
@@ -100,7 +100,7 @@
 
 1. <span dir="ltr">Go to **Network diagnostic tools > Packet capture > + Add**.</span>
 2. <span dir="ltr">Configure:</span>
-   * <span dir="ltr">**Resource group:** `network-monitor`</span>
+   * <span dir="ltr">**Resource group:** `rg-az104-m06-demo`</span>
    * <span dir="ltr">**Target virtual machine:** `vmnm1`</span>
    * <span dir="ltr">**Packet capture name:** `demo-vm1-ssh`</span>
    * <span dir="ltr">**Storage location:** Uncheck *Storage account*, check **File**, and enter `/var/captures/demo.cap`</span>
