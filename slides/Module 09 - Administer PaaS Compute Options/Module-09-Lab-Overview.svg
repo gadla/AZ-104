@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="850" viewBox="0 0 1760 850" role="img" aria-labelledby="title description">
+  <title id="title">Module 9 PaaS compute lab and demos</title>
+  <desc id="description">Preparation creates resource group rg-az104-m09-demo with vnet-demo09, its subnets, an NSG, a jump VM with a restricted RDP address, and a backup storage account. Demo 1 creates a Standard S1 App Service plan and tests scaling. Demo 2 creates the web app, slots, a custom domain, and backup. Demo 3 creates a container group on a private IP. Demo 4 creates a simple internal Container Apps app.</desc>
+  <defs>
+    <filter id="shadow" x="-10%" y="-15%" width="120%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#173d61" flood-opacity=".12"/>
+    </filter>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #17365b; }
+      .title { font-size: 35px; font-weight: 700; }
+      .subtitle { font-size: 19px; fill: #526981; }
+      .section { font-size: 21px; font-weight: 700; }
+      .heading { font-size: 23px; font-weight: 700; }
+      .body { font-size: 17px; }
+      .small { font-size: 15px; fill: #526981; }
+      .step { font-size: 16px; font-weight: 700; fill: #0875cc; letter-spacing: 1px; }
+      .tag { font-size: 15px; font-weight: 700; fill: #006e67; }
+    </style>
+  </defs>
+  <rect width="1760" height="850" fill="#f5f8fc"/>
+  <text x="55" y="61" class="title">Module 09: PaaS Compute Lab</text>
+  <text x="55" y="94" class="subtitle">West Europe · rg-az104-m09-demo · App Service is public; ACI and ACA stay private</text>
+
+  <rect x="45" y="125" width="1670" height="140" rx="17" fill="#eaf4ff" stroke="#88bdec" stroke-width="2"/>
+  <text x="72" y="161" class="step">LAB PREPARATION</text>
+  <text x="72" y="197" class="section">PowerShell + Bicep create:</text>
+  <text x="365" y="197" class="body">vnet-demo09</text>
+  <text x="365" y="225" class="small">10.69.0.0/16 · 3 subnets</text>
+  <text x="620" y="197" class="body">nsg-demo09</text>
+  <text x="620" y="225" class="small">RDP from instructor IP only</text>
+  <text x="870" y="197" class="body">Jump VM vm-demo09</text>
+  <text x="870" y="225" class="small">+ pip-demo09</text>
+  <text x="1085" y="197" class="body">Backup storage</text>
+  <text x="1085" y="225" class="small">container app-backups</text>
+  <rect x="1310" y="170" width="375" height="62" rx="10" fill="#fff" stroke="#b3d2ee"/>
+  <text x="1328" y="195" class="small">Plan, app, and services are</text>
+  <text x="1328" y="217" class="small">created live in the portal</text>
+
+  <rect x="45" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="470" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="895" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+  <rect x="1320" y="310" width="395" height="370" rx="17" fill="#fff" filter="url(#shadow)"/>
+
+  <text x="70" y="351" class="step">DEMO 1</text>
+  <text x="70" y="386" class="heading">App Service plan</text>
+  <rect x="70" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="88" y="440" class="body">asp-demo09 (S1, Linux)</text>
+  <text x="88" y="464" class="small">Tiers, scale up, scale out</text>
+  <text x="70" y="524" class="body">Create the plan</text>
+  <text x="70" y="558" class="body">Review tiers and scaling</text>
+  <text x="70" y="592" class="body">Scale out and autoscale rules</text>
+  <rect x="70" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="160" y="643" text-anchor="middle" class="tag">LIVE DEMO</text>
+
+  <text x="495" y="351" class="step">DEMO 2</text>
+  <text x="495" y="386" class="heading">Web app and slots</text>
+  <rect x="495" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="513" y="440" class="body">Web app in asp-demo09</text>
+  <text x="513" y="464" class="small">Slots, domain, backup</text>
+  <text x="495" y="524" class="body">Deploy, swap, roll back</text>
+  <text x="495" y="558" class="body">Secure and add a domain</text>
+  <text x="495" y="592" class="body">Back up and restore</text>
+  <rect x="495" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="585" y="643" text-anchor="middle" class="tag">LIVE DEMO</text>
+
+  <text x="920" y="351" class="step">DEMO 3</text>
+  <text x="920" y="386" class="heading">Container instances</text>
+  <rect x="920" y="411" width="345" height="70" rx="10" fill="#f4efff"/>
+  <text x="938" y="440" class="body">aci-demo09</text>
+  <text x="938" y="464" class="small">Private IP in snet-aci, port 80</text>
+  <text x="920" y="524" class="body">Create and configure</text>
+  <text x="920" y="558" class="body">Verify on private IP and logs</text>
+  <text x="920" y="592" class="body">Stop and start the group</text>
+  <rect x="920" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="1010" y="643" text-anchor="middle" class="tag">LIVE DEMO</text>
+
+  <text x="1345" y="351" class="step">DEMO 4</text>
+  <text x="1345" y="386" class="heading">Container apps</text>
+  <rect x="1345" y="411" width="345" height="70" rx="10" fill="#eaf4ff"/>
+  <text x="1363" y="440" class="body">aca-demo09</text>
+  <text x="1363" y="464" class="small">Internal environment cae-demo09</text>
+  <text x="1345" y="524" class="body">Create environment in snet-aca</text>
+  <text x="1345" y="558" class="body">Verify from the jump VM</text>
+  <text x="1345" y="592" class="body">Max replicas 1</text>
+  <rect x="1345" y="620" width="180" height="35" rx="17" fill="#e4f6f2"/>
+  <text x="1435" y="643" text-anchor="middle" class="tag">LIVE DEMO</text>
+
+  <rect x="45" y="727" width="1670" height="72" rx="14" fill="#e6eef7"/>
+  <text x="70" y="758" class="body">Preparation creates the network, NSG, jump VM, and backup storage. Demos create the services; App Service is reachable from the internet.</text>
+  <text x="70" y="782" class="small">Cleanup deletes rg-az104-m09-demo once, after the last demo.</text>
+</svg>

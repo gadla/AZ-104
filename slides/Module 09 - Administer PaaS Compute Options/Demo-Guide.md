@@ -1,145 +1,328 @@
-<div dir="rtl" align="right">
+# Module 09 Demo Guide: Administer PaaS Compute Options
 
-# מודול <bdi dir="ltr">09</bdi> — הדגמות <bdi dir="ltr">PaaS Compute</bdi>
+Presentation: [AZ-104T00A-ENU-PowerPoint_09.pptx](./AZ-104T00A-ENU-PowerPoint_09.pptx).
 
-מדריך מלווה נוסף למרצה עבור [המצגת](AZ-104T00A-ENU-PowerPoint_09.pptx), כולל <bdi dir="ltr">App Service</bdi>, <bdi dir="ltr">ACI</bdi> ו־<bdi dir="ltr">ACA</bdi>; הוא אינו משנה חומרים קיימים. אין צורך ב־<bdi dir="ltr">GitHub credentials</bdi>, <bdi dir="ltr">registry</bdi> פרטי או <bdi dir="ltr">AKS.</bdi> דפי <bdi dir="ltr">quickstart</bdi> הם נתוני דמו ציבוריים בלבד.
+The demos show Azure App Service, Azure Container Instances (ACI), and Azure Container Apps (ACA). App Service is public on Standard S1 so that you can show slots, custom domains, and backups. ACI and ACA are private: they use private IP addresses inside `vnet-demo09`, and their checks run from a jump VM in that network. Delete the jump VM after the class.
 
-## מפת ההדגמות
+| Demo | Slides | What you will demonstrate | Estimated time | Cost |
+|---|---|---|---|---|
+| 1. Create the App Service plan | 6-7, 10, 14-15 | Create a Standard S1 Linux plan, review tiers, and show scale up, scale out, and autoscale on the plan. | 20 minutes | Standard S1 (paid) |
+| 2. Create and manage the web app | 15-22 | Create the app, deploy version 1, add a staging slot, rotate to version 2, secure the app, add a custom domain, and back up and restore. | 45 minutes | Standard S1 (paid) |
+| 3. Azure Container Instances | 25, 27-29 | Create and configure a container group on a private IP and verify it from the jump VM. | 15 minutes | Small paid container |
+| 4. Azure Container Apps | 30-32, 45 | Create a simple container app in an internal environment and verify it from the jump VM. | 15 minutes | Consumption, one replica maximum |
 
-| הדגמה | שקופיות | זמן משוער | מסלול |
-| ---: | ---: | ---: | ---: |
-| <bdi dir="ltr">1. Web App</bdi> ו־<bdi dir="ltr">App Service plan</bdi> | <span dir="ltr">6–10, 14–15, 18, 21</span> | <bdi dir="ltr">20</bdi> דקות | <bdi dir="ltr">F1</bdi> אם זמין; אחרת סקירה בלבד |
-| <bdi dir="ltr">2. Deployment slots</bdi> ו־<bdi dir="ltr">scaling</bdi> | <span dir="ltr">8–9, 16–17, 21, 35–36</span> | <bdi dir="ltr">20</bdi> דקות | <bdi dir="ltr">S1</bdi> בתשלום, אופציונלי |
-| <span dir="ltr">3. Azure Container Instances</span> | <span dir="ltr">25–29, 37–38</span> | <bdi dir="ltr">15</bdi> דקות | <bdi dir="ltr">container</bdi> קטן בתשלום |
-| <bdi dir="ltr">4. Azure Container Apps</bdi> ו־<bdi dir="ltr">revision</bdi> | <span dir="ltr">30–32, 39–40, 45</span> | <bdi dir="ltr">20</bdi> דקות | <bdi dir="ltr">Consumption</bdi>, עד <bdi dir="ltr">replica</bdi> אחת |
+![Module 9 lab preparation and four demo flows](./Module-09-Lab-Overview.svg)
 
-## הכנה ובטיחות
+Slide 34 lists the separate Lab 09a, 09b, and 09c exercises, and the speaker notes link to each one. Use them for hands-on practice after the demos.
 
-1. היכנסו ל־<bdi dir="ltr">Azure portal > Settings > Directories + subscriptions</bdi> ואמתו <bdi dir="ltr">Tenant</bdi> ו־<bdi dir="ltr">Subscription ID.</bdi> אין <bdi dir="ltr">Azure sandbox</bdi> מובטח; <bdi dir="ltr">F1</bdi> ו־<bdi dir="ltr">Consumption</bdi> כפופים לתנאי המנוי ומכסות, ולא מבטיחים שכל המשאבים חינמיים.
-2. צרו קבוצות דמו חדשות ב־<bdi dir="ltr">West Europe:</bdi> <bdi dir="ltr">`az104-demo09-web`</bdi>, <bdi dir="ltr">`az104-demo09-aci`</bdi>, <bdi dir="ltr">`az104-demo09-aca`</bdi>, עם <bdi dir="ltr">`Purpose=ClassroomDemo`</bdi>. קבוצות נפרדות מאפשרות ניקוי בלי למחוק אתרים/סביבות אחרים.
-3. נדרש <bdi dir="ltr">Contributor</bdi> בקבוצות. <bdi dir="ltr">Subscriptions > Resource providers:</bdi> ודאו <bdi dir="ltr">Registered</bdi> עבור <bdi dir="ltr">`Microsoft.Web`</bdi>, <bdi dir="ltr">`Microsoft.ContainerInstance`</bdi>, <bdi dir="ltr">`Microsoft.App`</bdi>; ל־<bdi dir="ltr">workspace</bdi> אופציונלי גם <bdi dir="ltr">`Microsoft.OperationalInsights`</bdi>. אם חסרה הרשאת <bdi dir="ltr">registration</bdi>, בעל המנוי יטפל — אין לעקוף <bdi dir="ltr">Policy.</bdi>
-4. שמות גלובליים לדוגמה <bdi dir="ltr">`az104-d09-web-261122`</bdi> ו־<bdi dir="ltr">DNS label</bdi> <bdi dir="ltr">`az104-d09-aci-261122`</bdi>; החליפו סיומת אם תפוס ורשמו שם בפועל. <bdi dir="ltr">region/SKU/capacity</bdi> עשויים להשתנות; <bdi dir="ltr">quota</bdi> חסר אינו סיבה לשדרג לשירות יקר.
-5. אין לפרוס מידע אישי או <bdi dir="ltr">secrets.</bdi> אין לקבל <bdi dir="ltr">publish profile</bdi>, <bdi dir="ltr">account keys</bdi>, <bdi dir="ltr">SAS</bdi> או <bdi dir="ltr">connection strings.</bdi> אין <bdi dir="ltr">private registry authentication</bdi> בהדגמות. <bdi dir="ltr">Public sample endpoints</bdi> פתוחים לזמן הדמו בלבד.
+## Prepare the lab
 
-## <bdi dir="ltr">1. Web App</bdi> ו־<bdi dir="ltr">App Service plan</bdi>
+1. In the Azure portal, verify the intended tenant and subscription. Use the lab subscription.
+2. Confirm that you have Contributor access. Sign in with MFA when prompted.
+3. Install Azure PowerShell modules `Az.Accounts`, `Az.Resources`, `Az.Network`, and `Az.Compute`, the Bicep CLI, and the Azure CLI (`az`). The Azure CLI deploys the demo app with your Entra sign-in, so no publish profile is needed.
+4. Check quota in **West Europe** for App Service Standard (S1 and S2), container instances (1 vCPU and 1 GiB), Container Apps (Consumption), and one `Standard_D2s_v5` VM.
+5. The jump VM's NSG has no inbound rules. Participants troubleshoot access to the jump VM as part of the exercise.
+6. The script generates a web app name such as `az104-d09-web-xkq` and checks that it is available. It prints the name. Use that name wherever this guide shows `<your unique name>`. To choose your own, pass `-WebAppName`.
+7. For the custom domain, buy the domain and host it in Azure DNS before class if you can. If the domain is not ready, use the portal fallback in Demo 2.
+8. Do not enter publish profiles, account keys, connection strings, or registry credentials. The demo app has no secrets, and the container images are public Microsoft samples.
+9. Defender for Cloud is enabled on this subscription. Expect it to report recommendations for the lab. Do not change Defender settings during the class.
 
-**מטרה:** לבצע את <bdi dir="ltr">demos</bdi> שקופיות <bdi dir="ltr">10</bdi> ו־<bdi dir="ltr">21</bdi> ולזהות שה־<bdi dir="ltr">plan</bdi> מחזיק את <bdi dir="ltr">compute</bdi> בעוד ה־<bdi dir="ltr">app</bdi> מחזיק <bdi dir="ltr">endpoint/configuration.</bdi>
+### Run the preparation script
 
-**דרישות ומשאבים:** <bdi dir="ltr">`az104-demo09-web`</bdi>, <bdi dir="ltr">Contributor</bdi>, <bdi dir="ltr">F1</bdi> זמין למנוי/<bdi dir="ltr">region. App</bdi> <bdi dir="ltr">`az104-d09-web-261122`</bdi>, <bdi dir="ltr">plan</bdi> <bdi dir="ltr">`asp-demo09`</bdi>, <bdi dir="ltr">Windows</bdi>, קוד .<bdi dir="ltr">NET</bdi> נתמך.
+Sign in and select the intended subscription, then run the script from the folder that contains `Deploy-Module09Lab.ps1` and `m09-lab-preparation.bicep`:
 
-### צעדים
+Sign in if needed, select the subscription, and run the script:
 
-1. <bdi dir="ltr">App Services > Create > Web App:</bdi> בחרו מנוי מאומת, קבוצת הדמו, השם הייחודי, <bdi dir="ltr">Publish</bdi> **<bdi dir="ltr">Code</bdi>**, <bdi dir="ltr">Runtime stack</bdi> **.<bdi dir="ltr">NET 10</bdi> (<bdi dir="ltr">LTS</bdi>)** אם מוצג ותומך באזור, <bdi dir="ltr">OS</bdi> **<bdi dir="ltr">Windows</bdi>**, <bdi dir="ltr">West Europe.</bdi> אם הגרסה אינה בקטלוג בחרו גרסת .<bdi dir="ltr">NET</bdi> נתמכת נוכחית ורשמו את ההחלפה; אין תלות בקוד יישום ספציפי בדמו זה.
-2. <bdi dir="ltr">Windows plan > Create new</bdi> <bdi dir="ltr">`asp-demo09`</bdi>. <bdi dir="ltr">Pricing plan / Explore pricing plans:</bdi> בחרו **<bdi dir="ltr">Free F1</bdi>**, לא ברירת מחדל <bdi dir="ltr">Premium.</bdi> אם אינו זמין, עצרו לפני <bdi dir="ltr">Create</bdi>; חלופה בתשלום רק אחרי בדיקת תקציב.
-3. <bdi dir="ltr">Networking: Public access On</bdi> לצורך דף פיקטיבי; ללא <bdi dir="ltr">VNet integration</bdi> או <bdi dir="ltr">private endpoint. Monitoring:</bdi> השביתו <bdi dir="ltr">Application Insights</bdi> אוטומטי אם אפשר כדי לא ליצור משאבים/<bdi dir="ltr">connection strings</bdi> שלא נדרשים.
-4. <bdi dir="ltr">Deployment:</bdi> ללא <bdi dir="ltr">continuous deployment</bdi>, ללא התחברות ל־<bdi dir="ltr">GitHub</bdi> וללא <bdi dir="ltr">basic publishing credentials. Review + create:</bdi> בדקו <bdi dir="ltr">plan F1</bdi> ומשאבים נלווים, ואז <bdi dir="ltr">Create.</bdi>
-5. אחרי <bdi dir="ltr">Succeeded</bdi>, <bdi dir="ltr">App > Overview: Status Running</bdi>; פתחו **<bdi dir="ltr">Default domain</bdi>** מתוך הפורטל — שמות <bdi dir="ltr">hostname</bdi> יכולים לכלול סיומת <bdi dir="ltr">hash</bdi>, אין לבנות אותם מניחוש.
-6. הדף הצפוי הוא <bdi dir="ltr">default landing page</bdi> של השירות, לא <bdi dir="ltr">Hello World</bdi> שהעלינו. אם מוצג דף “<bdi dir="ltr">Your web app is running and waiting for your content</bdi>”, זו תוצאה תקינה. עדיין לא פרסנו <bdi dir="ltr">application code.</bdi>
-7. <bdi dir="ltr">App > Settings > Configuration / General settings:</bdi> הפעילו <bdi dir="ltr">HTTPS Only</bdi>, ובחרו <bdi dir="ltr">minimum inbound TLS 1.2</bdi> או גבוה יותר אם נתמך. שמרו רק הגדרות אלה.
-8. <bdi dir="ltr">App > App Service plan:</bdi> פתחו <bdi dir="ltr">`asp-demo09`</bdi>, הראו <bdi dir="ltr">region</bdi>, <bdi dir="ltr">OS</bdi> ו־<bdi dir="ltr">tier. Scale up:</bdi> הציגו <bdi dir="ltr">Basic/Standard/Premium</bdi> בלי לשמור; <bdi dir="ltr">Scale out</bdi> ב־<bdi dir="ltr">F1</bdi> אינו זמין.
-9. <bdi dir="ltr">App > Networking > Access restrictions:</bdi> הציגו את האפשרות להגבלת כניסה ואת ההפרדה מ־<bdi dir="ltr">VNet integration</bdi> ל־<bdi dir="ltr">outbound.</bdi> אל תשמרו כלל שחוסם אתכם.
-10. <bdi dir="ltr">Custom domains/Backups:</bdi> סקירה בלבד. <bdi dir="ltr">Custom domain</bdi> דורש בעלות על <bdi dir="ltr">DNS</bdi> ו־<bdi dir="ltr">tier</bdi> נתמך; <bdi dir="ltr">Backup capabilities</bdi> משתנות לפי <bdi dir="ltr">tier/type</bdi> ואינן <bdi dir="ltr">Azure Backup.</bdi> אין <bdi dir="ltr">domain</bdi>, <bdi dir="ltr">storage destination</bdi> או <bdi dir="ltr">database</bdi> שנוצרו בדמו.
+```powershell
+if (-not (Get-AzContext)) { Connect-AzAccount }
+.\Deploy-Module09Lab.ps1
+```
 
-**תוצאה ואימות:** <bdi dir="ltr">App Running</bdi>, <bdi dir="ltr">default landing page</bdi> דרך <bdi dir="ltr">HTTPS</bdi>, <bdi dir="ltr">plan F1.</bdi> בדקו ב־<bdi dir="ltr">RG</bdi> שנוצרו רק <bdi dir="ltr">app/plan</bdi> ומשאבים שאושרו.
+The script does not open RDP. The jump VM's NSG has no inbound rules.
 
-**תצפית הוראתית:** ניתן לשייך מספר <bdi dir="ltr">apps</bdi> לאותו <bdi dir="ltr">plan</bdi>; הן חולקות <bdi dir="ltr">capacity</bdi>, <bdi dir="ltr">scaling</bdi> ועלות. דף פלטפורמה אינו הוכחת <bdi dir="ltr">deployment pipeline</bdi> או בריאות קוד.
+The script:
 
-**תקלות:** שם תפוס; <bdi dir="ltr">F1 quota</bdi>; <bdi dir="ltr">region</bdi> אינו תומך שילוב <bdi dir="ltr">OS/runtime</bdi>; דף לא עולה מיד לאחר <bdi dir="ltr">deployment.</bdi> בדקו <bdi dir="ltr">Overview</bdi> ו־<bdi dir="ltr">Diagnose and solve problems</bdi>; אל תפעילו <bdi dir="ltr">tracing</bdi> בתשלום באופן אוטומטי.
+- Registers `Microsoft.Web`, `Microsoft.ContainerInstance`, `Microsoft.App`, `Microsoft.OperationalInsights`, `Microsoft.Network`, and `Microsoft.Compute` if they are not already registered.
+- Creates `rg-az104-m09-demo` in West Europe, tagged `Purpose=ClassroomDemo`.
+- Checks that the web app name is available.
+- Asks for the jump VM administrator password privately and deploys the network, the jump VM, and the backup storage account from `m09-lab-preparation.bicep`.
+- Prints the backup storage account name. You need it in Demo 2.
 
-**ניקוי:** השאירו רק אם ממשיכים להדגמה <bdi dir="ltr">2.</bdi> אחרת מחקו <bdi dir="ltr">app</bdi> **וגם <bdi dir="ltr">plan</bdi>** של הדמו; מחיקת <bdi dir="ltr">app</bdi> בלבד משאירה <bdi dir="ltr">plan</bdi> בתשלום אם שודרג.
+The deployment creates `vnet-demo09` (`10.69.0.0/16`) with these subnets:
 
-## <bdi dir="ltr">2. Deployment slots</bdi> ו־<bdi dir="ltr">scaling</bdi> — הרחבה אופציונלית
+| Subnet | Address range | Purpose |
+|---|---|---|
+| `snet-vm` | `10.69.1.0/24` | Jump VM, with `nsg-demo09` |
+| `snet-aci` | `10.69.3.0/24` | Container instances, delegated to ACI |
+| `snet-aca` | `10.69.4.0/23` | Container Apps environment, delegated to ACA |
 
-**מטרה:** להראות <bdi dir="ltr">slot</bdi> בעל <bdi dir="ltr">hostname</bdi> עצמאי ו־<bdi dir="ltr">sticky settings</bdi>; לא לטעון שבוצע <bdi dir="ltr">deployment</bdi> של קוד חדש כשמחליפים רק <bdi dir="ltr">configuration.</bdi>
+It also creates the jump VM `vm-demo09` with public IP `pip-demo09`. Its NSG `nsg-demo09` has no inbound rules. The backup storage account has public blob access turned off and the container `app-backups`.
 
-**דרישות ומשאבים:** <bdi dir="ltr">Web App</bdi> מהדגמה <bdi dir="ltr">1</bdi>, <bdi dir="ltr">Contributor</bdi>, תקציב לשדרוג זמני ל־**<bdi dir="ltr">Standard S1</bdi>**. <bdi dir="ltr">Slot</bdi> <bdi dir="ltr">`staging`</bdi>. ב־<bdi dir="ltr">F1/Basic</bdi> אין <bdi dir="ltr">slots</bdi>; החלופה היא קריאת התיעוד ואשף <bdi dir="ltr">Scale up</bdi> ללא שמירה.
+**Exception to the private-only rule:** App Service backups write to the storage account over its public endpoint, because App Service does not reach it through a private endpoint in this lab. Confirm that your policies allow this before class. If they do not, do Demo 2's backup section as a walkthrough only.
 
-### צעדים
+The script does not create the App Service plan, web app, container instance, or container app. Those are created during the demos.
 
-1. <bdi dir="ltr">Plan</bdi> <bdi dir="ltr">`asp-demo09`</bdi> > <bdi dir="ltr">Scale up:</bdi> בחרו <bdi dir="ltr">S1</bdi>, בדקו מחיר ואז <bdi dir="ltr">Apply</bdi> רק אם התקציב אושר. <bdi dir="ltr">Plan</bdi> מחויב גם כשה־<bdi dir="ltr">app</bdi> במצב <bdi dir="ltr">Stop.</bdi>
-2. <bdi dir="ltr">App > Deployment slots > Add slot:</bdi> שם <bdi dir="ltr">`staging`</bdi>, <bdi dir="ltr">Clone settings from production. Add. Slot</bdi> חולק <bdi dir="ltr">plan</bdi> ואינו <bdi dir="ltr">compute plan</bdi> חדש.
-3. פתחו <bdi dir="ltr">staging > Overview > Default domain</bdi> ופתחו אותו בנפרד מה־<bdi dir="ltr">production.</bdi> שתי הכתובות פעילות; התוכן עדיין <bdi dir="ltr">default page</bdi>, לא שני <bdi dir="ltr">releases</bdi> שונים.
-4. <bdi dir="ltr">Production > Settings > Environment variables / App settings:</bdi> הוסיפו <bdi dir="ltr">`DEMO_RELEASE=release-a`</bdi> ו־<bdi dir="ltr">`DEMO_ENV=production`</bdi>. סמנו **<bdi dir="ltr">Deployment slot setting</bdi>** עבור <bdi dir="ltr">`DEMO_ENV`</bdi> בלבד. אלה ערכים פיקטיביים, לא <bdi dir="ltr">credentials. Apply.</bdi>
-5. ב־<bdi dir="ltr">staging</bdi> הוסיפו <bdi dir="ltr">`DEMO_RELEASE=release-b`</bdi>, <bdi dir="ltr">`DEMO_ENV=staging`</bdi>; סמנו <bdi dir="ltr">sticky</bdi> רק עבור <bdi dir="ltr">`DEMO_ENV`</bdi>. <bdi dir="ltr">Apply</bdi> והמתינו ל־<bdi dir="ltr">restart.</bdi>
-6. <bdi dir="ltr">Deployment slots > Swap: Source staging</bdi>, <bdi dir="ltr">Target production. Review changes</bdi> ובדקו ש־<bdi dir="ltr">DEMO_RELEASE</bdi> נכלל וש־<bdi dir="ltr">DEMO_ENV</bdi> נשאר <bdi dir="ltr">slot-specific.</bdi> אשרו <bdi dir="ltr">Swap.</bdi>
-7. אחרי <bdi dir="ltr">completion</bdi> בדקו <bdi dir="ltr">App settings: production</bdi> אמור להחזיק <bdi dir="ltr">`release-b`</bdi> ו־<bdi dir="ltr">`production`</bdi>; <bdi dir="ltr">staging</bdi> <bdi dir="ltr">`release-a`</bdi> ו־<bdi dir="ltr">`staging`</bdi>. אין לצפות שה־<bdi dir="ltr">default webpage</bdi> תציג ערכים אלה — אין קוד שקורא אותם.
-8. בצעו <bdi dir="ltr">Swap</bdi> הפוך לצורך <bdi dir="ltr">rollback</bdi> תצורה ואמתו החזרה. אין <bdi dir="ltr">database migrations</bdi> או <bdi dir="ltr">external state</bdi> בדמו.
-9. <bdi dir="ltr">Plan > Scale out:</bdi> במצב <bdi dir="ltr">Manual</bdi> הגדילו מ־<bdi dir="ltr">`1`</bdi> ל־<bdi dir="ltr">`2`</bdi> <bdi dir="ltr">instances</bdi> רק אם התקציב מאושר. לאחר עדכון החזירו ל־<bdi dir="ltr">`1`</bdi>; אימות דרך <bdi dir="ltr">Instance count/metrics</bdi> בפורטל, לא רק <bdi dir="ltr">desired value.</bdi>
-10. <bdi dir="ltr">Custom autoscale:</bdi> הציגו <bdi dir="ltr">draft</bdi> עם <bdi dir="ltr">Min/Default</bdi> <bdi dir="ltr">`1`</bdi>, <bdi dir="ltr">Max</bdi> <bdi dir="ltr">`2`</bdi>, <bdi dir="ltr">scale out CPU Average ></bdi><bdi dir="ltr">70</bdi>% במשך <bdi dir="ltr">10</bdi> דקות, +<bdi dir="ltr">1</bdi>, <bdi dir="ltr">cooldown 5</bdi> דקות; <bdi dir="ltr">scale in</bdi> <<bdi dir="ltr">30</bdi>% במשך <bdi dir="ltr">10</bdi> דקות, −<bdi dir="ltr">1</bdi>, <bdi dir="ltr">cooldown 5</bdi> דקות. **אל תשמרו** במסלול זה.
-11. הסבירו ההבדל בין <bdi dir="ltr">Azure Monitor rule-based autoscale</bdi> לבין <bdi dir="ltr">App Service Automatic scaling</bdi> הזמין רק ב־<bdi dir="ltr">tiers</bdi> נתמכים. אין <bdi dir="ltr">workload</bdi> שיבטיח <bdi dir="ltr">trigger</bdi> בזמן השיעור.
+### Prepare the demo app
 
-**תוצאה ואימות:** שני <bdi dir="ltr">hostnames</bdi>, החלפת <bdi dir="ltr">setting</bdi> לא־<bdi dir="ltr">sticky</bdi> ושמירת <bdi dir="ltr">sticky setting. manual count</bdi> חוזר ל־<bdi dir="ltr">1</bdi>; לא הודגם <bdi dir="ltr">release code</bdi> או <bdi dir="ltr">SLA</bdi> נטול <bdi dir="ltr">downtime.</bdi>
+The demo app is in the `demo-app` folder. It shows its version, the `DEMO_RELEASE` and `DEMO_ENV` settings, the instance that answered, and the time. Create a zip file of its contents, with the files at the top level of the archive:
 
-**תצפית הוראתית:** <bdi dir="ltr">clone</bdi> אינו משכפל אוטומטית <bdi dir="ltr">application content</bdi>; <bdi dir="ltr">swap</bdi> אינו מעביר כל <bdi dir="ltr">setting.</bdi> יש לבדוק <bdi dir="ltr">authentication</bdi>, <bdi dir="ltr">certificates</bdi>, <bdi dir="ltr">domains</bdi> ו־<bdi dir="ltr">external dependencies</bdi> בנפרד.
+```powershell
+Compress-Archive -Path .\demo-app\* -DestinationPath .\demo-app-v1.zip -Force
+```
 
-**תקלות:** <bdi dir="ltr">Add slot</bdi> חסר → <bdi dir="ltr">plan</bdi> לא <bdi dir="ltr">S1</bdi> ומעלה או <bdi dir="ltr">upgrade</bdi> טרם הסתיים. ערך לא עבר → <bdi dir="ltr">sticky flag</bdi> או <bdi dir="ltr">swap target</bdi> לא נכון. <bdi dir="ltr">cache/default page</bdi> זהה אינו כישלון <bdi dir="ltr">swap</bdi> של <bdi dir="ltr">setting.</bdi>
+For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `1.0.0` to `1.1.0`, then create `demo-app-v2.zip` the same way. Change the version back to `1.0.0` after class.
 
-**ניקוי:** מחקו <bdi dir="ltr">`staging`</bdi> לאחר <bdi dir="ltr">rollback.</bdi> הסירו רק שני <bdi dir="ltr">settings</bdi> של הדמו. אם רוצים לחזור ל־<bdi dir="ltr">F1</bdi>, ודאו שאין <bdi dir="ltr">slots/features</bdi> שמונעים <bdi dir="ltr">downgrade</bdi>; אם לא, מחקו <bdi dir="ltr">app</bdi> ו־<bdi dir="ltr">plan</bdi> של הדמו במקום להשאיר <bdi dir="ltr">S1</bdi> מחויב. אין לשנות <bdi dir="ltr">plan</bdi> שמשרת <bdi dir="ltr">apps</bdi> אחרים.
+## Demo 1: Create the App Service plan
 
-## <span dir="ltr">3. Azure Container Instances</span>
+**Slides:** 6-7, 10, 14-15
 
-**מטרה:** לפרוס <bdi dir="ltr">container group</bdi> קטן מ־<bdi dir="ltr">image</bdi> ציבורי של <bdi dir="ltr">Microsoft</bdi> ולוודא <bdi dir="ltr">endpoint/logs.</bdi>
+**Goal:** Show that the App Service plan provides the compute, region, and tier for apps, and how it scales.
 
-**דרישות ומשאבים:** <bdi dir="ltr">`az104-demo09-aci`</bdi>, <bdi dir="ltr">Contributor</bdi>, <bdi dir="ltr">ACI quota</bdi> לפחות <bdi dir="ltr">1 vCPU</bdi> ו־<bdi dir="ltr">1 GiB Linux. Container group</bdi> <bdi dir="ltr">`aci-demo09`</bdi>, <bdi dir="ltr">image</bdi> <bdi dir="ltr">`mcr.microsoft.com/azuredocs/aci-helloworld:latest`</bdi>.
+![Demo 1 App Service plan](./Module-09-Demo-1-App-Service-Plan.svg)
 
-### צעדים
+**Resources:** Resource group `rg-az104-m09-demo`, plan `asp-demo09` (Standard S1, Linux).
 
-1. <bdi dir="ltr">Container instances > Create:</bdi> המנוי המאומת, קבוצת <bdi dir="ltr">ACI</bdi>, <bdi dir="ltr">`aci-demo09`</bdi>, <bdi dir="ltr">West Europe</bdi>, <bdi dir="ltr">Linux</bdi>, <bdi dir="ltr">image source</bdi> **<bdi dir="ltr">Quickstart images</bdi>** או <bdi dir="ltr">Public registry</bdi> עם ה־<bdi dir="ltr">image</bdi> לעיל. אין <bdi dir="ltr">registry credentials.</bdi>
-2. <bdi dir="ltr">Size:</bdi> <bdi dir="ltr">`1`</bdi> <bdi dir="ltr">vCPU</bdi>, <bdi dir="ltr">`1 GiB`</bdi> <bdi dir="ltr">memory</bdi> אם נתמך; ללא <bdi dir="ltr">GPU</bdi>, ללא <bdi dir="ltr">zone pinning</bdi> לצורך הפשטה.
-3. <bdi dir="ltr">Networking: Public</bdi>, <bdi dir="ltr">TCP port</bdi> <bdi dir="ltr">`80`</bdi>, <bdi dir="ltr">DNS label</bdi> <bdi dir="ltr">`az104-d09-aci-261122`</bdi>. <bdi dir="ltr">DNS name label scope reuse</bdi> **<bdi dir="ltr">Tenant</bdi>** אם האפשרות מוצגת; השתמשו ב־<bdi dir="ltr">FQDN</bdi> בפועל לאחר פריסה, שיכול להכיל <bdi dir="ltr">hash.</bdi>
-4. <bdi dir="ltr">Advanced: Restart policy</bdi> **<bdi dir="ltr">Always</bdi>**, ללא <bdi dir="ltr">environment secrets</bdi> או <bdi dir="ltr">volume mount</bdi>, ללא <bdi dir="ltr">Log Analytics integration</bdi> לא נחוצה. <bdi dir="ltr">Review + create</bdi> ואז <bdi dir="ltr">Create.</bdi>
-5. אחרי <bdi dir="ltr">Succeeded</bdi>, <bdi dir="ltr">Overview: state Running</bdi>; פתחו את <bdi dir="ltr">FQDN</bdi> בפועל באמצעות **<bdi dir="ltr">HTTP</bdi>**. <bdi dir="ltr">image quickstart</bdi> זה מאזין ב־<bdi dir="ltr">80</bdi> ללא <bdi dir="ltr">TLS</bdi>; לא שולחים אליו מידע רגיש.
-6. הדף אמור להציג את הודעת <bdi dir="ltr">welcome</bdi> של <bdi dir="ltr">ACI quickstart. Containers > Logs:</bdi> רעננו אחרי בקשת דפדפן; הציגו <bdi dir="ltr">stdout</bdi> של <bdi dir="ltr">sample</bdi> בלבד. אין הבטחה שכל <bdi dir="ltr">HTTP request</bdi> מופיע כ־<bdi dir="ltr">log.</bdi>
-7. <bdi dir="ltr">Containers > Properties:</bdi> הציגו <bdi dir="ltr">CPU/memory/image.</bdi> הסבירו שכל <bdi dir="ltr">containers</bdi> בקבוצה חולקים <bdi dir="ltr">lifecycle</bdi> ו־<bdi dir="ltr">local network</bdi>; בדמו יש <bdi dir="ltr">container</bdi> אחד בלבד.
-8. <bdi dir="ltr">Stop</bdi> ואז <bdi dir="ltr">Start</bdi> אם רוצים להמחיש <bdi dir="ltr">lifecycle</bdi>; המתינו ל־<bdi dir="ltr">Running</bdi> ובדקו שוב את <bdi dir="ltr">FQDN</bdi> מתוך <bdi dir="ltr">Overview.</bdi> אין להסתמך על <bdi dir="ltr">public IP</bdi> שנשאר קבוע, ואין <bdi dir="ltr">volume</bdi> עמיד.
+### Create the plan
 
-**תוצאה ואימות:** <bdi dir="ltr">Running</bdi>, <bdi dir="ltr">welcome</bdi> דרך <bdi dir="ltr">HTTP</bdi> ו־<bdi dir="ltr">image</bdi> תואם. <bdi dir="ltr">Provisioning succeeded</bdi> בלי <bdi dir="ltr">state Running</bdi> אינו מספיק.
+1. Open **App Service plans > Create**. Configure:
 
-**תצפית הוראתית:** <bdi dir="ltr">container</bdi> קטן אינו <bdi dir="ltr">VM</bdi> מנוהלת עם <bdi dir="ltr">RDP. filesystem</bdi> מקומי יכול להיעלם; <bdi dir="ltr">public ACI</bdi> אינו <bdi dir="ltr">ingress HTTPS</bdi> אוטומטי.
+   | Setting | Value |
+   |---|---|
+   | Subscription | Your lab subscription |
+   | Resource group | `rg-az104-m09-demo` |
+   | Name | `asp-demo09` |
+   | Operating System | **Linux** |
+   | Region | **West Europe** |
+   | Pricing plan | **Standard S1**. Select **Explore pricing plans**, open the **Standard** tab, and choose **S1**. The wizard defaults to Premium V3 P1V3, which costs more, so change it. |
 
-**תקלות:** <bdi dir="ltr">ImagePullFailed</bdi> → <bdi dir="ltr">registry/image/network/service capacity</bdi>; <bdi dir="ltr">region quota</bdi>; <bdi dir="ltr">DNS label</bdi> תפוס; <bdi dir="ltr">protocol HTTPS</bdi> בטעות; <bdi dir="ltr">port</bdi> לא הוגדר. אין להשתמש ב־<bdi dir="ltr">image</bdi> פרטי או להדפיס <bdi dir="ltr">passwords</bdi> כדי לתקן.
+2. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
+3. Open the plan's Overview and show its region, OS, and tier.
 
-**ניקוי:** מחקו <bdi dir="ltr">`az104-demo09-aci`</bdi> אחרי בדיקת <bdi dir="ltr">ownership. Stop</bdi> אינו ניקוי מלא ומשאבים נוספים, אם נוצרו, עלולים להישאר. אין לשמור <bdi dir="ltr">DNS name pointing</bdi> למשאב שנמחק.
+### Review the tiers
 
-## <bdi dir="ltr">4. Azure Container Apps</bdi> — <bdi dir="ltr">environment</bdi>, <bdi dir="ltr">ingress</bdi> ו־<bdi dir="ltr">revision</bdi>
+1. Open `asp-demo09 > Settings > Scale up (App Service plan)`. Show the tier groups: **Dev/Test**, **Production**, and **Legacy**. In the Legacy group, Standard S1 sits with Standard S2 and S3 and the Premium v2 tiers. Point out the Premium V3 tiers in Production, and note their higher prices.
+2. Explain that Free and Basic have no deployment slots, and Standard adds slots, autoscale, and more instances. Do not change the tier in this step.
+3. Explain that the plan defines compute. Several apps can share one plan and its capacity.
 
-**מטרה:** לבצע <bdi dir="ltr">demo</bdi> שקופית <bdi dir="ltr">32</bdi> ולהבדיל <bdi dir="ltr">ACA</bdi> מ־<bdi dir="ltr">ACI</bdi> בלי לפרוס <bdi dir="ltr">AKS.</bdi>
+### Scale up and scale out
 
-**דרישות ומשאבים:** <bdi dir="ltr">`az104-demo09-aca`</bdi>, <bdi dir="ltr">Contributor</bdi>, <bdi dir="ltr">Microsoft.App Registered</bdi>, <bdi dir="ltr">Consumption</bdi> זמין באזור. <bdi dir="ltr">App</bdi> <bdi dir="ltr">`aca-demo09`</bdi>, <bdi dir="ltr">environment</bdi> <bdi dir="ltr">`cae-demo09`</bdi>. אם <bdi dir="ltr">Logging</bdi> דורש <bdi dir="ltr">workspace</bdi>, צרו **חדש** <bdi dir="ltr">`law-demo09-aca`</bdi> בקבוצת <bdi dir="ltr">ACA</bdi>; אל תחברו <bdi dir="ltr">workspace</bdi> ארגוני.
+1. Open **Scale up**, select **Premium** or **S2** if budget allows, select **Apply**, and wait for the change to finish. Confirm the tier on the Overview. Then scale back to **Standard S1**. Scale up changes the size of each instance, not the number of instances.
+2. Open **Scale out**, select **Manual**, and set the instance count to `2`. Select **Save**, wait for two instances, then set it back to `1`. Scale out adds instances.
+3. Open **Custom autoscale** or **Rules-based scaling**, depending on the portal. Configure a scale-out rule that adds one instance when average CPU is above 70% for 10 minutes, with a 5-minute cooldown. Add a scale-in rule for CPU below 30%. Set the minimum to `1`, the default to `1`, and the maximum to `2`. Save the rules.
+4. Explain that autoscale reacts to load. It does not trigger during class unless you generate traffic. Delete the rules after the demo.
 
-### צעדים
+**Explain:** The plan sets the price, region, and features. Scale up changes instance size. Scale out adds or removes instances. Autoscale automates scale out with rules you define.
 
-1. <bdi dir="ltr">Container Apps > Create > Container App:</bdi> מנוי, קבוצת <bdi dir="ltr">ACA</bdi>, שם <bdi dir="ltr">`aca-demo09`</bdi>, <bdi dir="ltr">Deployment source Container image</bdi>; ללא <bdi dir="ltr">Optimize for Azure Functions.</bdi>
-2. <bdi dir="ltr">Environment > Create new</bdi> <bdi dir="ltr">`cae-demo09`</bdi>, <bdi dir="ltr">West Europe</bdi>, <bdi dir="ltr">workload profile</bdi> **<bdi dir="ltr">Consumption</bdi>**, לא <bdi dir="ltr">Dedicated.</bdi> ללא <bdi dir="ltr">custom VNet</bdi>, <bdi dir="ltr">zone redundancy</bdi> או <bdi dir="ltr">public IP</bdi> עצמאי.
-3. <bdi dir="ltr">Logging:</bdi> בחרו <bdi dir="ltr">None</bdi> אם הממשק מאפשר במסלול זה. אם לא, בחרו <bdi dir="ltr">Log Analytics</bdi> עם <bdi dir="ltr">Create new</bdi> <bdi dir="ltr">`law-demo09-aca`</bdi>; בדקו עלות <bdi dir="ltr">ingestion</bdi> ו־<bdi dir="ltr">retention</bdi> ברירת מחדל. <bdi dir="ltr">workspace</bdi> אינו חינמי ללא תנאי.
-4. <bdi dir="ltr">Container ></bdi> **<bdi dir="ltr">Use quickstart image</bdi>**. רשמו את ה־<bdi dir="ltr">image</bdi> שמופיע בפועל; במסלול ידני השתמשו ב־<bdi dir="ltr">`mcr.microsoft.com/k8se/quickstart:latest`</bdi>, <bdi dir="ltr">registry</bdi> ציבורי ללא <bdi dir="ltr">authentication.</bdi>
-5. <bdi dir="ltr">CPU</bdi> <bdi dir="ltr">`0.25`</bdi>, <bdi dir="ltr">Memory</bdi> <bdi dir="ltr">`0.5 GiB`</bdi> אם השילוב נתמך; <bdi dir="ltr">Ingress Enabled</bdi>, <bdi dir="ltr">external</bdi>, <bdi dir="ltr">HTTP</bdi>, <bdi dir="ltr">Target port</bdi> <bdi dir="ltr">`80`</bdi>. אין <bdi dir="ltr">Accept insecure connections</bdi> אם ניתן להשאיר כבוי; <bdi dir="ltr">endpoint</bdi> נבדק דרך <bdi dir="ltr">HTTPS.</bdi>
-6. <bdi dir="ltr">Scaling: Min replicas</bdi> <bdi dir="ltr">`0`</bdi>, <bdi dir="ltr">Max replicas</bdi> <bdi dir="ltr">`1`</bdi>. אם שדה <bdi dir="ltr">Scaling</bdi> אינו באשף, הגדירו מיד לאחר היצירה ב־<bdi dir="ltr">Scale / Scale and replicas</bdi> לפני בדיקות חוזרות.
-7. <bdi dir="ltr">Review + create:</bdi> בדקו <bdi dir="ltr">Consumption</bdi> ורשימת <bdi dir="ltr">workspace</bdi> נלווה, <bdi dir="ltr">Create.</bdi> המתינו ל־<bdi dir="ltr">Succeeded.</bdi>
-8. <bdi dir="ltr">App > Overview > Application URL:</bdi> פתחו את הכתובת בפועל ב־<bdi dir="ltr">HTTPS.</bdi> הדף הצפוי הוא <bdi dir="ltr">welcome</bdi> של <bdi dir="ltr">quickstart.</bdi> התחלה מ־<bdi dir="ltr">0</bdi> עשויה לגרום <bdi dir="ltr">cold start</bdi>; רענון סביר עד שה־<bdi dir="ltr">revision Ready.</bdi>
-9. <bdi dir="ltr">Revisions and replicas:</bdi> הראו <bdi dir="ltr">active revision</bdi> ואת מספר <bdi dir="ltr">replicas</bdi> בזמן בקשה. אין להבטיח ירידה מיידית לאפס; <bdi dir="ltr">scale-in</bdi> תלוי <bdi dir="ltr">cooldown</bdi> והיעדר תעבורה.
-10. להדגמת <bdi dir="ltr">revision</bdi> חדשה, <bdi dir="ltr">Edit and deploy / Create new revision:</bdi> הוסיפו <bdi dir="ltr">environment variable</bdi> פיקטיבי <bdi dir="ltr">`DEMO_RELEASE=revision-b`</bdi>, <bdi dir="ltr">revision suffix</bdi> <bdi dir="ltr">`demob`</bdi>, בלי לשנות <bdi dir="ltr">image</bdi> או להוסיף <bdi dir="ltr">secret.</bdi>
-11. <bdi dir="ltr">Deploy</bdi> במצב **<bdi dir="ltr">Single revision</bdi>**. לאחר <bdi dir="ltr">Ready</bdi> בדקו שה־<bdi dir="ltr">active revision</bdi> החדשה מופיעה וש־<bdi dir="ltr">Application URL</bdi> עדיין עובד. ערך הסביבה לא בהכרח מוצג בדף: האימות הוא תצורת <bdi dir="ltr">revision</bdi>, לא שינוי הודעת <bdi dir="ltr">welcome.</bdi>
-12. הציגו אפשרות <bdi dir="ltr">Multiple revisions</bdi> ו־<bdi dir="ltr">traffic weights</bdi> לצפייה בלבד, בלי לשנות <bdi dir="ltr">routing.</bdi> בשקופית <bdi dir="ltr">45</bdi> הסבירו <bdi dir="ltr">sidecar/pod</bdi>; אין צורך להקים <bdi dir="ltr">cluster</bdi> כדי לצפות ב־<bdi dir="ltr">revision.</bdi>
+**Verify:** The plan is Standard S1 and Linux. The tier returns to S1 after scale up, and the instance count returns to 1 after the manual test.
 
-**תוצאה ואימות:** <bdi dir="ltr">environment</bdi> נוצר, <bdi dir="ltr">app URL</bdi> עובד ב־<bdi dir="ltr">HTTPS</bdi>, <bdi dir="ltr">revision Ready</bdi> ו־<bdi dir="ltr">max replicas 1.</bdi> אין בדיקת <bdi dir="ltr">benchmark</bdi> או הוכחה שכל החיובים אפס ב־<bdi dir="ltr">scale-to-zero.</bdi>
+**Troubleshooting:** If the scale up options are missing, check that the plan is Linux or Windows with a supported tier and that your region supports it. If the count does not rise, check the activity log and quota.
 
-**תצפית הוראתית:** <bdi dir="ltr">ACA</bdi> מנהל <bdi dir="ltr">ingress/scaling/revisions</bdi>; <bdi dir="ltr">ACI</bdi> מנהל <bdi dir="ltr">container group. Dedicated workload profile</bdi>, <bdi dir="ltr">logs</bdi> ונתונים נלווים יכולים להמשיך לחייב גם כשה־<bdi dir="ltr">app</bdi> אינה מריצה <bdi dir="ltr">replicas.</bdi>
+**Cleanup:** Return the plan to S1 with one instance and delete the autoscale rules. Keep the plan for Demo 2.
 
-**תקלות:** <bdi dir="ltr">Microsoft.App</bdi> לא <bdi dir="ltr">Registered</bdi>; <bdi dir="ltr">quota/region capacity</bdi>; <bdi dir="ltr">target port</bdi> שגוי; <bdi dir="ltr">revision Failed</bdi> בגלל <bdi dir="ltr">image</bdi> או <bdi dir="ltr">CPU/memory</bdi> לא תואמים. <bdi dir="ltr">Logs > System console/log stream</bdi> יכול לסייע, אך אין להציג <bdi dir="ltr">secret values</bdi> או להניח <bdi dir="ltr">logs</bdi> כבר הגיעו ל־<bdi dir="ltr">workspace.</bdi>
+## Demo 2: Create and manage the web app
 
-**ניקוי סופי:** מחקו <bdi dir="ltr">`az104-demo09-aca`</bdi> כולל <bdi dir="ltr">app</bdi>, <bdi dir="ltr">environment</bdi> ו־<bdi dir="ltr">workspace</bdi> ייעודי אם נוצר. בדקו גם <bdi dir="ltr">`az104-demo09-web`</bdi>: <bdi dir="ltr">plan</bdi> בתשלום נשאר מחויב בלי <bdi dir="ltr">apps. workspace soft delete/retention</bdi> עשויים להשאיר נתונים לזמן מה; אין לבצע <bdi dir="ltr">purge.</bdi> אין למחוק <bdi dir="ltr">environment</bdi> משותף או <bdi dir="ltr">workspace</bdi> שלא נוצר בדמו.
+**Slides:** 15-22
 
-## מקורות <bdi dir="ltr">Microsoft</bdi>
+**Goal:** Create the app, deploy it, use slots to rotate to a new version, secure it, add a custom domain, and back it up and restore it.
 
-- <span dir="ltr">[App Service plans](https://learn.microsoft.com/azure/app-service/overview-hosting-plans)</span>
-- <span dir="ltr">[Deployment slots](https://learn.microsoft.com/azure/app-service/deploy-staging-slots)</span>
-- <span dir="ltr">[Scale up](https://learn.microsoft.com/azure/app-service/manage-scale-up)</span>
-- <span dir="ltr">[Automatic scaling](https://learn.microsoft.com/azure/app-service/manage-automatic-scaling)</span>
-- <span dir="ltr">[ACI portal quickstart](https://learn.microsoft.com/azure/container-instances/container-instances-quickstart-portal)</span>
-- <span dir="ltr">[ACA portal quickstart](https://learn.microsoft.com/azure/container-apps/quickstart-portal)</span>
-- <span dir="ltr">[ACA revisions](https://learn.microsoft.com/azure/container-apps/revisions)</span>
-- <span dir="ltr">[ACA scaling](https://learn.microsoft.com/azure/container-apps/scale-app)</span>
-- [השוואת פתרונות <bdi dir="ltr">containers</bdi>](https://learn.microsoft.com/azure/container-apps/compare-options)
+![Demo 2 web app, slots, custom domain, and backup](./Module-09-Demo-2-Web-App.svg)
 
-</div>
+**Resources:** Web app `<your unique name>` in `asp-demo09`, slot `staging`, custom domain `<your domain or subdomain>`, and the backup storage account from the script output.
+
+### Create the web app
+
+1. Open **App Services > Create > Web App**. Configure:
+
+   | Setting | Value |
+   |---|---|
+   | Resource group | `rg-az104-m09-demo` |
+   | Name | The unique name you checked in preparation |
+   | Publish | **Code** |
+   | Runtime stack | **Node 20 LTS** or a newer Node LTS listed |
+   | Operating System | **Linux** |
+   | Region | **West Europe** |
+   | App Service Plan | `asp-demo09` |
+
+2. On **Networking**, keep public access on.
+3. On **Monitoring**, turn off Application Insights if it appears.
+4. Do not configure continuous deployment, GitHub, or publishing credentials.
+5. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
+
+### Deploy version 1 and set the environment
+
+1. Sign in with the Azure CLI and deploy the zip file:
+
+   ```powershell
+   az login
+   az webapp deploy --resource-group rg-az104-m09-demo --name '<your unique name>' --src-path .\demo-app-v1.zip --type zip
+   ```
+
+2. Open the web app's **Overview** and select the **Default domain** link. The page shows **App version 1.0.0**.
+3. Open **Settings > Environment variables** and add `DEMO_RELEASE` = `release-a` and `DEMO_ENV` = `production`. Save and let the app restart.
+
+### Add a staging slot and rotate to version 2
+
+1. Open **Deployment slots > Add slot**. Name it `staging`, select **Clone settings from production**, and select **Add**.
+2. In `staging`, open **Environment variables** and set `DEMO_RELEASE` = `release-b` and `DEMO_ENV` = `staging`. Mark `DEMO_ENV` as a **deployment slot setting**. Save.
+3. Deploy version 2 to the slot:
+
+   ```powershell
+   az webapp deploy --resource-group rg-az104-m09-demo --name '<your unique name>' --slot staging --src-path .\demo-app-v2.zip --type zip
+   ```
+
+4. Open the `staging` hostname. It shows **App version 1.1.0**, while production still shows 1.0.0.
+5. Keep a browser tab on the production URL. Open **Deployment slots > Swap**, set **Source** to `staging` and **Target** to production, review the settings, and select **Swap**.
+6. Refresh production. It shows version 1.1.0 and `release-b`, while `DEMO_ENV` stays with the slot.
+7. Explain that App Service warms up the new version before it routes traffic to it, so users do not see downtime or a cold start.
+8. Roll back by swapping again. Production returns to version 1.0.0 and `release-a`.
+
+### Secure the app
+
+1. Open **Settings > Configuration > General settings**. Turn on **HTTPS Only** and set the minimum inbound TLS version to 1.2.
+2. Open **Settings > Networking > Access restrictions** and show the rules. Adding any allow rule blocks every other address, including the class, so do not add one during the demo. If you want to show how a rule works, add it only to a test slot, and remove it immediately.
+3. Open **Settings > Authentication** and show the identity-provider options. Do not turn on authentication for the demo app.
+4. Open **Settings > Certificates** and show how to bind a managed certificate to the custom domain.
+5. Open **Diagnose and solve problems** and **Diagnostic settings** to show where logs and diagnostics are configured.
+6. Explain that secrets belong in Azure Key Vault, which the demo does not create.
+
+### Add a custom domain
+
+Live steps, for a domain you bought and hosted in Azure DNS:
+
+1. Open the DNS zone for your domain in Azure DNS and add a **CNAME** record named `www` that points to the web app's default hostname (`<your unique name>.azurewebsites.net`).
+2. In the web app, open **Settings > Custom domains**, copy the **Custom domain verification ID**, and add a **TXT** record named `asuid.www` with that value in the same zone.
+3. Select **Add custom domain**, enter `www.<your domain>`, and validate it.
+4. Add a managed certificate for the custom domain and bind it with the **SNI SSL** option.
+5. Browse to `https://www.<your domain>` and confirm the same page loads.
+
+Portal fallback, if the domain is not ready: show the **Custom domains** blade and the record types in the Azure DNS zone. Explain that the custom domain must be verified before it can be added. Do not add a record for a domain you do not own.
+
+Explain that name server changes at the registrar can take time to propagate. Allow time before class.
+
+### Back up and restore
+
+1. Open **Settings > Backups > Configure**. Select the backup storage account from the script output and the container `app-backups`. Choose a backup name and keep scheduled backups off for the demo.
+2. Select **Backup**. Wait for the backup to finish, and show its status and time.
+3. Explain what is included: app configuration, file content, and any connected database, if configured. Partial backups can exclude items. Backups need a Standard tier or higher.
+4. To restore, open **Backups**, select the backup, and choose **Restore**. Show the choice of restoring over this app or creating a new app. For the demo, restore to a new app named `<your unique name>-restore` and delete it afterward.
+
+**Explain:** Slots reduce risk during upgrades. Security settings protect the app's access and transport. Custom domains give users a memorable address. Backups protect configuration and content and allow restore.
+
+**Verify:** The staging slot is `1.1.0`, production returns to `1.0.0` after rollback, HTTPS Only is on, the custom domain loads over HTTPS if configured, and the backup appears in the list.
+
+**Troubleshooting:** If **Add slot** is missing, the plan is below Standard. If the custom domain fails validation, check the CNAME and TXT records in the DNS zone and wait for propagation. If the backup fails, check the storage account's firewall and the container name.
+
+**Cleanup:** Delete the restored app if you created one. Delete `staging`. Remove the custom domain binding and, if the domain is for this demo only, its DNS records. Keep the web app for the rest of the class.
+
+## Demo 3: Azure Container Instances
+
+**Slides:** 25, 27-29
+
+**Goal:** Create and configure a container group on a private IP inside the VNet, and verify it from the jump VM.
+
+![Demo 3 Azure Container Instances container group on a private IP](./Module-09-Demo-3-ACI.svg)
+
+**Resources:** Container group `aci-demo09`, image `mcr.microsoft.com/azuredocs/aci-helloworld:latest`, subnet `snet-aci`.
+
+### Create the container instance
+
+1. Open **Container instances > Create**. Configure:
+
+   | Setting | Value |
+   |---|---|
+   | Resource group | `rg-az104-m09-demo` |
+   | Container name | `aci-demo09` |
+   | Region | **West Europe** |
+   | Image source | **Other registry** |
+   | Image | `mcr.microsoft.com/azuredocs/aci-helloworld:latest` |
+   | Size | 1 vCPU and 1 GiB memory |
+   | Restart policy | **Always** |
+
+2. On **Networking**, select **Deploy to a virtual network**. Select `vnet-demo09` and `snet-aci`. Set the IP type to **Private**, add TCP port `80`, and leave the DNS name label empty.
+3. Do not add environment variables, secrets, or volumes.
+4. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
+
+### Verify from the jump VM
+
+1. Open the container instance's **Overview**. Confirm that **State** is **Running** and note the **Private IP address**.
+2. In the jump VM, browse to `http://<private IP>:80`. The sample page should load over HTTP. The sample has no TLS, so do not send sensitive information to it.
+3. In the portal, open **Containers > Logs**, refresh after you load the page, and show the sample's output.
+4. Open **Containers > Properties** and point out the CPU, memory, and image. Explain that containers in a group share a lifecycle, a network, and volumes. This demo has one container.
+
+**Explain:** ACI runs containers without a VM to manage. A private IP means only the VNet can reach it. The container's filesystem is not durable storage.
+
+**Verify:** The state is **Running**, the private IP responds on port 80 from the jump VM, and the logs show output.
+
+**Troubleshooting:** `ImagePullFailed` usually means the image name is wrong, the subnet cannot reach the image registry, or the service is at capacity. If the page does not load, confirm that the container is on `snet-aci` with port 80 open, and that you are browsing from the jump VM, not your computer.
+
+**Cleanup:** Delete the container group after the demo.
+
+## Demo 4: Azure Container Apps
+
+**Slides:** 30-32
+
+**Goal:** Create a simple container app in an internal environment and verify it from the jump VM.
+
+![Demo 4 Azure Container Apps internal environment](./Module-09-Demo-4-ACA.svg)
+
+**Resources:** Environment `cae-demo09`, container app `aca-demo09`, subnet `snet-aca`, and the Log Analytics workspace the wizard creates.
+
+### Create the environment and app
+
+1. Open **Container Apps > Create**. On **Basics**, configure:
+
+   | Setting | Value |
+   |---|---|
+   | Resource group | `rg-az104-m09-demo` |
+   | Container app name | `aca-demo09` |
+   | Region | **West Europe** |
+   | Container Apps Environment | **Create new**, named `cae-demo09` |
+   | Plan | **Consumption** |
+
+2. On the environment's **Networking** step, select **Use your own virtual network**. Select `vnet-demo09` and the infrastructure subnet `snet-aca`. Set **Virtual IP** to **Internal**, so the app is reachable only inside the VNet.
+3. On **Container**, keep the default quickstart image, which is a public Microsoft sample.
+4. On **Ingress**, enable ingress, set **Ingress traffic** to **Limited to VNet** if the wizard offers it, and set the target port to the sample's port (`80` if asked).
+5. On **Scale**, set the minimum replicas to `0` and the maximum to `1`. Explain that scale-to-zero can cause a cold start on the first request.
+6. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
+
+### Verify from the jump VM
+
+1. Open `aca-demo09 > Overview` and copy the **Application Url**.
+2. In the jump VM, browse to that URL. The sample page should load.
+3. From your own computer, the same URL should not load. Explain that the environment is internal.
+4. Open **Revisions and replicas** and show the active revision and replica count. The count may not drop to zero immediately, because scaling depends on the cooldown and on traffic.
+
+**Explain:** ACA manages ingress, scaling, and revisions for you. An environment is the secure boundary around one or more apps. Internal ingress keeps the app inside the VNet.
+
+**Verify:** The environment exists, the app loads from the jump VM, and the replica limit is one.
+
+**Troubleshooting:** If the app URL does not resolve from the jump VM, check the environment's private DNS zone and its VNet link. If the subnet is rejected, confirm that `snet-aca` is delegated to `Microsoft.App/environments` and has a `/23` range.
+
+**Cleanup:** Delete the container app and the environment. The wizard's Log Analytics workspace is deleted with the group.
+
+## Cleanup
+
+1. After the last demo, delete the module resource group:
+
+   ```powershell
+   .\Deploy-Module09Lab.ps1 -RemoveDemoGroup
+   ```
+
+   The script asks for confirmation. Use `-WhatIf` to preview the deletion.
+2. Confirm in the portal that `rg-az104-m09-demo` is gone. Deleting the group removes the VNet, the jump VM, the App Service plan and app, the backup storage account, the ACI group, and the ACA environment.
+3. If the custom domain is for this demo only, remove its DNS records from the Azure DNS zone and delete the zone.
+4. Log Analytics workspaces keep deleted data for a retention period. Do not purge them.
+
+## Microsoft references
+
+- [App Service plans](https://learn.microsoft.com/azure/app-service/overview-hosting-plans)
+- [Scale up an app](https://learn.microsoft.com/azure/app-service/manage-scale-up)
+- [Automatic scaling in App Service](https://learn.microsoft.com/azure/app-service/manage-automatic-scaling)
+- [Deployment slots](https://learn.microsoft.com/azure/app-service/deploy-staging-slots)
+- [Deploy to App Service with the Azure CLI](https://learn.microsoft.com/azure/app-service/deploy-zip)
+- [Secure an App Service app](https://learn.microsoft.com/azure/app-service/overview-security)
+- [Map a custom domain to App Service](https://learn.microsoft.com/azure/app-service/app-service-web-tutorial-custom-domain)
+- [Back up and restore an App Service app](https://learn.microsoft.com/azure/app-service/manage-backup)
+- [Azure Container Instances in a virtual network](https://learn.microsoft.com/azure/container-instances/container-instances-virtual-network-concepts)
+- [Container Apps in a virtual network](https://learn.microsoft.com/azure/container-apps/networking)
+- [Compare container options](https://learn.microsoft.com/azure/container-apps/compare-options)
