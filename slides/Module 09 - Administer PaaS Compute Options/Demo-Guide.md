@@ -2,16 +2,15 @@
 
 Presentation: [AZ-104T00A-ENU-PowerPoint_09.pptx](./AZ-104T00A-ENU-PowerPoint_09.pptx).
 
-The demos show Azure App Service, Azure Container Instances (ACI), and Azure Container Apps (ACA). App Service is public on Standard S1 so that you can show slots, custom domains, and backups. ACI and ACA are private: they use private IP addresses inside `vnet-demo09`, and their checks run from a jump VM in that network. Delete the jump VM after the class.
+The demos show Azure App Service and Azure Container Instances (ACI). App Service is public on Standard S1 so that you can show scale, deployment slots, and gradual application upgrades. ACI is private: it uses a private IP address inside `vnet-demo09`, and its checks run from a jump VM in that network. Delete the jump VM after the class.
 
 | Demo | Slides | What you will demonstrate | Estimated time | Cost |
 |---|---|---|---|---|
 | 1. Create the App Service plan | 6-7, 10, 14-15 | Create a Standard S1 Linux plan, review tiers, and show scale up, scale out, and autoscale on the plan. | 20 minutes | Standard S1 (paid) |
 | 2. Create and manage the web app | 15-22 | Create the app, deploy version 1, add a staging slot, rotate to version 2, secure the app, add a custom domain, and back up and restore. | 45 minutes | Standard S1 (paid) |
 | 3. Azure Container Instances | 25, 27-29 | Create and configure a container group on a private IP and verify it from the jump VM. | 15 minutes | Small paid container |
-| 4. Azure Container Apps | 30-32, 45 | Create a simple container app in an internal environment and verify it from the jump VM. | 15 minutes | Consumption, one replica maximum |
 
-![Module 9 lab preparation and four demo flows](./Module-09-Lab-Overview.svg)
+![Module 9 lab preparation and three demo flows](./Module-09-Lab-Overview.svg)
 
 Slide 34 lists the separate Lab 09a, 09b, and 09c exercises, and the speaker notes link to each one. Use them for hands-on practice after the demos.
 
@@ -20,7 +19,7 @@ Slide 34 lists the separate Lab 09a, 09b, and 09c exercises, and the speaker not
 1. In the Azure portal, verify the intended tenant and subscription. Use the lab subscription.
 2. Confirm that you have Contributor access. Sign in with MFA when prompted.
 3. Install Azure PowerShell modules `Az.Accounts`, `Az.Resources`, `Az.Network`, and `Az.Compute`, the Bicep CLI, and the Azure CLI (`az`). The Azure CLI deploys the demo app with your Entra sign-in, so no publish profile is needed.
-4. Check quota in **West Europe** for App Service Standard (S1 and S2), container instances (1 vCPU and 1 GiB), Container Apps (Consumption), and one `Standard_D2s_v5` VM.
+4. Check quota in **West US 3** for App Service Standard (S1 and S2), container instances (1 vCPU and 1 GiB), and one `Standard_D2s_v5` VM.
 5. The jump VM's NSG has no inbound rules. Participants troubleshoot access to the jump VM as part of the exercise.
 6. The script generates a web app name such as `az104-d09-web-xkq` and checks that it is available. It prints the name. Use that name wherever this guide shows `<your unique name>`. To choose your own, pass `-WebAppName`.
 7. For the custom domain, buy the domain and host it in Azure DNS before class if you can. If the domain is not ready, use the portal fallback in Demo 2.
@@ -42,8 +41,8 @@ The script does not open RDP. The jump VM's NSG has no inbound rules.
 
 The script:
 
-- Registers `Microsoft.Web`, `Microsoft.ContainerInstance`, `Microsoft.App`, `Microsoft.OperationalInsights`, `Microsoft.Network`, and `Microsoft.Compute` if they are not already registered.
-- Creates `rg-az104-m09-demo` in West Europe, tagged `Purpose=ClassroomDemo`.
+- Registers `Microsoft.Web`, `Microsoft.ContainerInstance`, `Microsoft.OperationalInsights`, `Microsoft.Network`, and `Microsoft.Compute` if they are not already registered.
+- Creates `rg-az104-m09-demo` in West US 3, tagged `Purpose=ClassroomDemo`.
 - Checks that the web app name is available.
 - Asks for the jump VM administrator password privately and deploys the network, the jump VM, and the backup storage account from `m09-lab-preparation.bicep`.
 - Prints the backup storage account name. You need it in Demo 2.
@@ -54,13 +53,12 @@ The deployment creates `vnet-demo09` (`10.69.0.0/16`) with these subnets:
 |---|---|---|
 | `snet-vm` | `10.69.1.0/24` | Jump VM, with `nsg-demo09` |
 | `snet-aci` | `10.69.3.0/24` | Container instances, delegated to ACI |
-| `snet-aca` | `10.69.4.0/23` | Container Apps environment, delegated to ACA |
 
 It also creates the jump VM `vm-demo09` with public IP `pip-demo09`. Its NSG `nsg-demo09` has no inbound rules. The backup storage account has public blob access turned off and the container `app-backups`.
 
 **Exception to the private-only rule:** App Service backups write to the storage account over its public endpoint, because App Service does not reach it through a private endpoint in this lab. Confirm that your policies allow this before class. If they do not, do Demo 2's backup section as a walkthrough only.
 
-The script does not create the App Service plan, web app, container instance, or container app. Those are created during the demos.
+The script does not create the App Service plan, web app, or container instance. Those are created during the demos.
 
 ### Prepare the demo app
 
@@ -92,7 +90,7 @@ For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `
    | Resource group | `rg-az104-m09-demo` |
    | Name | `asp-demo09` |
    | Operating System | **Linux** |
-   | Region | **West Europe** |
+   | Region | **West US 3** |
    | Pricing plan | **Standard S1**. Select **Explore pricing plans**, open the **Standard** tab, and choose **S1**. The wizard defaults to Premium V3 P1V3, which costs more, so change it. |
 
 2. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
@@ -108,8 +106,12 @@ For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `
 
 1. Open **Scale up**, select **Premium** or **S2** if budget allows, select **Apply**, and wait for the change to finish. Confirm the tier on the Overview. Then scale back to **Standard S1**. Scale up changes the size of each instance, not the number of instances.
 2. Open **Scale out**, select **Manual**, and set the instance count to `2`. Select **Save**, wait for two instances, then set it back to `1`. Scale out adds instances.
-3. Open **Custom autoscale** or **Rules-based scaling**, depending on the portal. Configure a scale-out rule that adds one instance when average CPU is above 70% for 10 minutes, with a 5-minute cooldown. Add a scale-in rule for CPU below 30%. Set the minimum to `1`, the default to `1`, and the maximum to `2`. Save the rules.
-4. Explain that autoscale reacts to load. It does not trigger during class unless you generate traffic. Delete the rules after the demo.
+3. Select **Custom autoscale**. If the portal asks for an autoscale setting name, keep the suggested name. Keep the resource group `rg-az104-m09-demo`.
+4. Under **Default**, set **Scale mode** to **Scale based on a metric**.
+5. Select **Add a rule**. In the scale rule pane, keep the defaults: **CPU Percentage** greater than `70`, with an average duration of `10 minutes`; set **Operation** to **Increase count by** `1` and keep the cooldown at `5 minutes`. Select **Add**.
+6. Select **Add a rule** again. Set **Operator** to **Less than**, set the **Metric threshold to trigger scale action** to `30`, set **Operation** to **Decrease count by** `1`, and keep the cooldown at `5 minutes`. Select **Add**.
+7. Under **Instance limits**, set **Minimum** to `1`, **Maximum** to `2`, and **Default** to `1`. Select **Save**.
+8. Explain that autoscale reacts to load. It does not trigger during class unless you generate traffic.
 
 **Explain:** The plan sets the price, region, and features. Scale up changes instance size. Scale out adds or removes instances. Autoscale automates scale out with rules you define.
 
@@ -117,7 +119,7 @@ For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `
 
 **Troubleshooting:** If the scale up options are missing, check that the plan is Linux or Windows with a supported tier and that your region supports it. If the count does not rise, check the activity log and quota.
 
-**Cleanup:** Return the plan to S1 with one instance and delete the autoscale rules. Keep the plan for Demo 2.
+**Cleanup:** Return the plan to S1 with one instance. Open **Scale out**, select **Manual**, set the instance count to `1`, select **Save**, and keep the plan for Demo 2.
 
 ## Demo 2: Create and manage the web app
 
@@ -138,9 +140,9 @@ For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `
    | Resource group | `rg-az104-m09-demo` |
    | Name | The unique name you checked in preparation |
    | Publish | **Code** |
-   | Runtime stack | **Node 20 LTS** or a newer Node LTS listed |
+   | Runtime stack | **Node 22 LTS** |
    | Operating System | **Linux** |
-   | Region | **West Europe** |
+   | Region | **West US 3** |
    | App Service Plan | `asp-demo09` |
 
 2. On **Networking**, keep public access on.
@@ -162,19 +164,20 @@ For the rotation in Demo 2, change `"version"` in `demo-app\package.json` from `
 
 ### Add a staging slot and rotate to version 2
 
-1. Open **Deployment slots > Add slot**. Name it `staging`, select **Clone settings from production**, and select **Add**.
-2. In `staging`, open **Environment variables** and set `DEMO_RELEASE` = `release-b` and `DEMO_ENV` = `staging`. Mark `DEMO_ENV` as a **deployment slot setting**. Save.
-3. Deploy version 2 to the slot:
+1. Open the App Service plan's **Scale out** blade and set the instance count to `2`. Confirm that both production instances are running before the upgrade.
+2. Open **Deployment slots > Add slot**. Name it `staging`, select **Clone settings from production**, and select **Add**.
+3. In `staging`, open **Environment variables** and set `DEMO_RELEASE` = `release-b` and `DEMO_ENV` = `staging`. Mark `DEMO_ENV` as a **deployment slot setting**. Save.
+4. Deploy version 2 to the slot:
 
    ```powershell
    az webapp deploy --resource-group rg-az104-m09-demo --name '<your unique name>' --slot staging --src-path .\demo-app-v2.zip --type zip
    ```
 
-4. Open the `staging` hostname. It shows **App version 1.1.0**, while production still shows 1.0.0.
-5. Keep a browser tab on the production URL. Open **Deployment slots > Swap**, set **Source** to `staging` and **Target** to production, review the settings, and select **Swap**.
-6. Refresh production. It shows version 1.1.0 and `release-b`, while `DEMO_ENV` stays with the slot.
-7. Explain that App Service warms up the new version before it routes traffic to it, so users do not see downtime or a cold start.
-8. Roll back by swapping again. Production returns to version 1.0.0 and `release-a`.
+5. Open the `staging` hostname. It shows **App version 1.1.0**, while production still shows 1.0.0.
+6. Keep a browser tab on the production URL. Open **Deployment slots > Swap**, set **Source** to `staging` and **Target** to production, review the settings, and select **Swap**.
+7. Refresh production. It shows version 1.1.0 and `release-b`, while `DEMO_ENV` stays with the slot.
+8. Explain that App Service warms both production instances and the staged application before it routes traffic, so users do not see downtime or a cold start.
+9. Roll back by swapping again. Production returns to version 1.0.0 and `release-a`.
 
 ### Secure the app
 
@@ -208,11 +211,11 @@ Explain that name server changes at the registrar can take time to propagate. Al
 
 **Explain:** Slots reduce risk during upgrades. Security settings protect the app's access and transport. Custom domains give users a memorable address. Backups protect configuration and content and allow restore.
 
-**Verify:** The staging slot is `1.1.0`, production returns to `1.0.0` after rollback, HTTPS Only is on, the custom domain loads over HTTPS if configured, and the backup appears in the list.
+**Verify:** Production has two instances, the staging slot is `1.1.0`, production returns to `1.0.0` after rollback, HTTPS Only is on, the custom domain loads over HTTPS if configured, and the backup appears in the list.
 
 **Troubleshooting:** If **Add slot** is missing, the plan is below Standard. If the custom domain fails validation, check the CNAME and TXT records in the DNS zone and wait for propagation. If the backup fails, check the storage account's firewall and the container name.
 
-**Cleanup:** Delete the restored app if you created one. Delete `staging`. Remove the custom domain binding and, if the domain is for this demo only, its DNS records. Keep the web app for the rest of the class.
+**Cleanup:** Delete the restored app if you created one. Delete `staging`. Remove the custom domain binding and, if the domain is for this demo only, its DNS records. Set the App Service plan back to one instance. Keep the web app for the rest of the class.
 
 ## Demo 3: Azure Container Instances
 
@@ -232,7 +235,7 @@ Explain that name server changes at the registrar can take time to propagate. Al
    |---|---|
    | Resource group | `rg-az104-m09-demo` |
    | Container name | `aci-demo09` |
-   | Region | **West Europe** |
+   | Region | **West US 3** |
    | Image source | **Other registry** |
    | Image | `mcr.microsoft.com/azuredocs/aci-helloworld:latest` |
    | Size | 1 vCPU and 1 GiB memory |
@@ -257,49 +260,6 @@ Explain that name server changes at the registrar can take time to propagate. Al
 
 **Cleanup:** Delete the container group after the demo.
 
-## Demo 4: Azure Container Apps
-
-**Slides:** 30-32
-
-**Goal:** Create a simple container app in an internal environment and verify it from the jump VM.
-
-![Demo 4 Azure Container Apps internal environment](./Module-09-Demo-4-ACA.svg)
-
-**Resources:** Environment `cae-demo09`, container app `aca-demo09`, subnet `snet-aca`, and the Log Analytics workspace the wizard creates.
-
-### Create the environment and app
-
-1. Open **Container Apps > Create**. On **Basics**, configure:
-
-   | Setting | Value |
-   |---|---|
-   | Resource group | `rg-az104-m09-demo` |
-   | Container app name | `aca-demo09` |
-   | Region | **West Europe** |
-   | Container Apps Environment | **Create new**, named `cae-demo09` |
-   | Plan | **Consumption** |
-
-2. On the environment's **Networking** step, select **Use your own virtual network**. Select `vnet-demo09` and the infrastructure subnet `snet-aca`. Set **Virtual IP** to **Internal**, so the app is reachable only inside the VNet.
-3. On **Container**, keep the default quickstart image, which is a public Microsoft sample.
-4. On **Ingress**, enable ingress, set **Ingress traffic** to **Limited to VNet** if the wizard offers it, and set the target port to the sample's port (`80` if asked).
-5. On **Scale**, set the minimum replicas to `0` and the maximum to `1`. Explain that scale-to-zero can cause a cold start on the first request.
-6. Select **Review + create**, then **Create**. Wait for the deployment to succeed.
-
-### Verify from the jump VM
-
-1. Open `aca-demo09 > Overview` and copy the **Application Url**.
-2. In the jump VM, browse to that URL. The sample page should load.
-3. From your own computer, the same URL should not load. Explain that the environment is internal.
-4. Open **Revisions and replicas** and show the active revision and replica count. The count may not drop to zero immediately, because scaling depends on the cooldown and on traffic.
-
-**Explain:** ACA manages ingress, scaling, and revisions for you. An environment is the secure boundary around one or more apps. Internal ingress keeps the app inside the VNet.
-
-**Verify:** The environment exists, the app loads from the jump VM, and the replica limit is one.
-
-**Troubleshooting:** If the app URL does not resolve from the jump VM, check the environment's private DNS zone and its VNet link. If the subnet is rejected, confirm that `snet-aca` is delegated to `Microsoft.App/environments` and has a `/23` range.
-
-**Cleanup:** Delete the container app and the environment. The wizard's Log Analytics workspace is deleted with the group.
-
 ## Cleanup
 
 1. After the last demo, delete the module resource group:
@@ -309,7 +269,7 @@ Explain that name server changes at the registrar can take time to propagate. Al
    ```
 
    The script asks for confirmation. Use `-WhatIf` to preview the deletion.
-2. Confirm in the portal that `rg-az104-m09-demo` is gone. Deleting the group removes the VNet, the jump VM, the App Service plan and app, the backup storage account, the ACI group, and the ACA environment.
+2. Confirm in the portal that `rg-az104-m09-demo` is gone. Deleting the group removes the VNet, the jump VM, the App Service plan and app, the backup storage account, and the ACI group.
 3. If the custom domain is for this demo only, remove its DNS records from the Azure DNS zone and delete the zone.
 4. Log Analytics workspaces keep deleted data for a retention period. Do not purge them.
 
@@ -324,5 +284,3 @@ Explain that name server changes at the registrar can take time to propagate. Al
 - [Map a custom domain to App Service](https://learn.microsoft.com/azure/app-service/app-service-web-tutorial-custom-domain)
 - [Back up and restore an App Service app](https://learn.microsoft.com/azure/app-service/manage-backup)
 - [Azure Container Instances in a virtual network](https://learn.microsoft.com/azure/container-instances/container-instances-virtual-network-concepts)
-- [Container Apps in a virtual network](https://learn.microsoft.com/azure/container-apps/networking)
-- [Compare container options](https://learn.microsoft.com/azure/container-apps/compare-options)

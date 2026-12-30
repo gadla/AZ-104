@@ -52,20 +52,6 @@ resource vnet 'Microsoft.Network/virtualNetworks@2023-11-01' = {
           ]
         }
       }
-      {
-        name: 'snet-aca'
-        properties: {
-          addressPrefix: '10.69.4.0/23'
-          delegations: [
-            {
-              name: 'aca-delegation'
-              properties: {
-                serviceName: 'Microsoft.App/environments'
-              }
-            }
-          ]
-        }
-      }
     ]
   }
 }

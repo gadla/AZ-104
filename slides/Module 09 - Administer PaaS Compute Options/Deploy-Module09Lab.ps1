@@ -1,6 +1,6 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [string]$Location = 'westeurope',
+    [string]$Location = 'westus3',
     [string]$WebAppName,
     [string]$AdminUsername = 'azureadmin',
     [switch]$RemoveDemoGroup
@@ -9,7 +9,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $resourceGroupName = 'rg-az104-m09-demo'
 $templateFile = Join-Path $PSScriptRoot 'm09-lab-preparation.bicep'
-$providers = @('Microsoft.Web', 'Microsoft.ContainerInstance', 'Microsoft.App', 'Microsoft.OperationalInsights', 'Microsoft.Network', 'Microsoft.Compute')
+$providers = @('Microsoft.Web', 'Microsoft.ContainerInstance', 'Microsoft.OperationalInsights', 'Microsoft.Network', 'Microsoft.Compute')
 $names = @('vnet-demo09', 'nsg-demo09', 'pip-demo09', 'vm-demo09')
 
 foreach ($module in @('Az.Accounts', 'Az.Resources', 'Az.Network', 'Az.Compute')) {
@@ -113,4 +113,4 @@ $jumpIp = (Get-AzPublicIpAddress -ResourceGroupName $resourceGroupName -Name 'pi
 Write-Host "Lab preparation completed in '$resourceGroupName'."
 Write-Host "Jump VM public IP: $jumpIp. RDP is not opened by the script; use Defender for Cloud just-in-time access."
 Write-Host "Backup storage account (container app-backups): $($deployment.Outputs['backupStorageAccountName'].Value)"
-Write-Host 'Create the App Service plan, web app, container instance, and container app in the portal during the demos.'
+Write-Host 'Create the App Service plan, web app, and container instance in the portal during the demos.'
